@@ -1,0 +1,2657 @@
+<!DOCTYPE html>
+<html lang="ja" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="事業用車両・重機・設備のリースと購入（現金・残価設定ローン）の支払総額と売却損益の損益分岐点をエクセル不要で一瞬で比較できる無料シミュレータ。導入台数や税引後実質コスト、1日あたり換算まで完全対応し、登録不要でご利用いただけます。">
+  <title>事業用車両・重機・設備「リースvs購入＆売却損益」分岐シミュレータ | Equipment Lease vs Buy &amp; Resale Calculator</title>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8713063737815422" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --primary: #0f172a;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --lease-color: #0284c7;
+      --cash-color: #059669;
+      --loan-color: #7c3aed;
+      --danger: #dc2626;
+      --warning-bg: #fffbeb;
+      --warning-border: #f59e0b;
+      --recommend-border: #d97706;
+      --recommend-bg: #fffbeb;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --radius: 12px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      line-height: 1.6;
+      direction: ltr;
+    }
+
+    /* プレゼンモード時の制御 */
+    body.presentation-mode .hide-in-present {
+      display: none !important;
+    }
+    body.presentation-mode .present-expand {
+      max-width: 100%;
+      grid-column: 1 / -1;
+    }
+    body.presentation-mode main {
+      padding-top: 64px;
+      padding-bottom: 32px;
+    }
+    body.presentation-mode .plan-box {
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    body.presentation-mode .plan-box:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1);
+    }
+    .present-hint {
+      display: none;
+      font-size: 0.8rem;
+      color: #b45309;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    body.presentation-mode .present-hint {
+      display: block;
+    }
+
+    /* プレゼン解除固定バッジ */
+    #exitPresentBadge {
+      display: none;
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 9999;
+      background: #dc2626;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.45);
+      cursor: pointer;
+    }
+    body.presentation-mode #exitPresentBadge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ヘッダー */
+    header {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+    .header-inner {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .app-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 260px;
+      min-width: 0;
+    }
+    .app-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      line-height: 1.3;
+    }
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    select.lang-select, input.currency-input {
+      background: #1e293b;
+      color: #ffffff;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 16px; /* iPhone Safari 自動ズーム防止 */
+      font-weight: 600;
+      max-width: 100%;
+    }
+    input.currency-input {
+      width: 68px;
+      text-align: center;
+      background: #ffffff;
+      color: var(--primary);
+    }
+    .btn-header {
+      background: #334155;
+      color: #ffffff;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .btn-header.btn-present {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* AdSense 広告コンテナ（誤タップ防止余白16px以上・高さ固定なし） */
+    .ad-container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 16px auto;
+      padding: 0 16px;
+      text-align: center;
+      overflow: hidden;
+    }
+    .ad-container-inline {
+      width: 100%;
+      margin: 18px 0;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    /* メインレイアウト */
+    main {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 16px 32px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 920px) {
+      main:not(.present-active) {
+        grid-template-columns: 1.05fr 1.15fr;
+        align-items: start;
+      }
+      .full-span {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid #e2e8f0;
+      width: 100%;
+      max-width: 100%;
+    }
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #e2e8f0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* 税抜・税込トグル */
+    .tax-toggle-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .toggle-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .toggle-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 5px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .toggle-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    /* フォームグリッド（iPhone Safari 自動ズーム防止 font-size: 16px） */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .field label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+    .field input, .field textarea, .field select {
+      width: 100%;
+      max-width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 16px; /* iPhone Safari 自動ズーム防止 */
+      color: var(--text);
+      background: #ffffff;
+    }
+    .field input:focus, .field textarea:focus, .field select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    }
+    .unit-note {
+      font-size: 0.72rem;
+      color: #0284c7;
+      font-weight: 600;
+    }
+
+    /* アコーディオンボタン */
+    .accordion-toggle {
+      width: 100%;
+      background: var(--surface-alt);
+      border: 1px dashed #94a3b8;
+      color: var(--primary);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 8px 0 12px;
+      text-align: left;
+    }
+    .accordion-panel {
+      display: none;
+      background: var(--surface-alt);
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .accordion-panel.open {
+      display: block;
+    }
+    .sub-group-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 12px 0 6px;
+      padding-left: 6px;
+      border-left: 3px solid var(--accent);
+    }
+    .sub-group-title:first-child {
+      margin-top: 0;
+    }
+
+    /* ボタングループ */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .btn {
+      flex: 1 1 auto;
+      min-width: 120px;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--accent); color: #ffffff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-success { background: #059669; color: #ffffff; }
+    .btn-secondary { background: #e2e8f0; color: var(--primary); }
+    .btn-outline {
+      background: #ffffff;
+      color: var(--primary);
+      border: 1px solid var(--border);
+    }
+    .btn-danger-outline {
+      background: #ffffff;
+      color: var(--danger);
+      border: 1px solid #fca5a5;
+      padding: 5px 9px;
+      font-size: 0.78rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-small {
+      background: #eff6ff;
+      color: var(--accent);
+      border: 1px solid #bfdbfe;
+      padding: 5px 9px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    /* 比較3カラムカード */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .plan-box {
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      background: #ffffff;
+      position: relative;
+    }
+    .plan-box.best-choice {
+      border-color: #10b981;
+      background: #ecfdf5;
+    }
+    .plan-box.recommended-choice {
+      border-color: var(--recommend-border) !important;
+      background: var(--recommend-bg) !important;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.28);
+    }
+    .badge-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+    .best-badge {
+      display: inline-block;
+      background: #059669;
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .recommend-badge {
+      display: inline-block;
+      background: #d97706;
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .plan-name {
+      font-size: 0.94rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .plan-lease .plan-name { color: var(--lease-color); }
+    .plan-cash .plan-name { color: var(--cash-color); }
+    .plan-loan .plan-name { color: var(--loan-color); }
+
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+      font-size: 0.8rem;
+      padding: 3px 0;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+    .metric-row:last-child { border-bottom: none; }
+    .metric-net {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 2px solid #cbd5e1;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--primary);
+    }
+    .metric-daily {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      text-align: right;
+      margin-top: 2px;
+    }
+    .metric-tax-net {
+      margin-top: 5px;
+      padding: 4px 6px;
+      background: #eff6ff;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #1e40af;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* 損益分岐SVGグラフ */
+    .chart-wrap {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .legend-dot {
+      width: 12px;
+      height: 4px;
+      border-radius: 2px;
+    }
+    .breakeven-callout {
+      background: #eff6ff;
+      border-left: 4px solid var(--accent);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #1e3a8a;
+      margin-top: 8px;
+    }
+    .tax-note-inline {
+      display: none;
+      font-size: 0.78rem;
+      color: #1e40af;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 6px 10px;
+      border-radius: 6px;
+      margin-top: 8px;
+    }
+
+    /* 印刷用ヘッダー情報（画面では折りたたみ・印刷時のみ印字） */
+    .print-only-header {
+      display: none;
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .print-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      font-size: 0.85rem;
+    }
+    .print-info-panel {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 12px;
+    }
+
+    /* 免責バナー */
+    .disclaimer-inline {
+      background: var(--warning-bg);
+      border: 1px solid var(--warning-border);
+      color: #78350f;
+      font-size: 0.78rem;
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-top: 12px;
+    }
+
+    /* 保存案件リスト */
+    .saved-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+    .saved-item {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px;
+      background: var(--surface-alt);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .saved-info { flex: 1 1 180px; }
+    .saved-title { font-weight: 700; font-size: 0.88rem; }
+    .saved-sub { font-size: 0.76rem; color: var(--text-muted); }
+    .saved-actions { display: flex; gap: 6px; }
+
+    /* 解説記事・FAQセクション（SEO & AdSense審査対策） */
+    .article-card {
+      line-height: 1.75;
+    }
+    .article-card h2 {
+      font-size: 1.15rem;
+      color: var(--primary);
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+    .article-card h3 {
+      font-size: 0.98rem;
+      color: var(--accent);
+      margin: 16px 0 6px;
+    }
+    .article-card p {
+      font-size: 0.9rem;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+    .faq-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background: var(--surface-alt);
+    }
+    .faq-q {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+    .faq-a {
+      font-size: 0.86rem;
+      color: var(--text);
+    }
+
+    /* フッター・利用規約 */
+    footer {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto 32px;
+      padding: 0 16px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .terms-box {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px;
+      text-align: left;
+      margin-bottom: 12px;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 8px;
+    }
+    .footer-links a {
+      color: var(--accent);
+      text-decoration: underline;
+      font-size: 0.84rem;
+    }
+
+    /* トースト通知 */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      z-index: 3000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      max-width: 92%;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; }
+
+    /* A4 / US Letter 両対応 印刷・PDF提案書レポート */
+    @media print {
+      @page {
+        margin: 10mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      header,
+      footer,
+      #exitPresentBadge,
+      .ad-container,
+      .ad-container-inline,
+      .hide-in-print,
+      .hide-in-present,
+      .toast {
+        display: none !important;
+      }
+      main {
+        display: block !important;
+        max-width: 190mm !important;
+        margin: 0 auto !important;
+        padding: 0 !important;
+      }
+      .card {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .print-only-header {
+        display: block !important;
+      }
+      .compare-grid {
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 8px !important;
+      }
+      .plan-box {
+        border: 1.5px solid #94a3b8 !important;
+        padding: 8px !important;
+        page-break-inside: avoid;
+      }
+      .chart-wrap {
+        border: 1px solid #cbd5e1 !important;
+        padding: 8px !important;
+        page-break-inside: avoid;
+      }
+      .disclaimer-inline {
+        border: 1px solid #94a3b8 !important;
+        background: #ffffff !important;
+        color: #334155 !important;
+        font-size: 0.72rem !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- プレゼンモード解除用 固定バッジ -->
+  <button id="exitPresentBadge" type="button" onclick="togglePresentationMode(false)">
+    <span>✕</span>
+    <span data-i18n="exitPresent">編集に戻る（解除）</span>
+  </button>
+
+  <!-- ヘッダー -->
+  <header class="hide-in-present hide-in-print">
+    <div class="header-inner">
+      <div class="app-title-wrap">
+        <span style="font-size:1.3rem;">📊</span>
+        <h1 class="app-title" data-i18n="appTitle">事業用車両・重機・設備「リースvs購入＆売却損益」分岐シミュレータ</h1>
+      </div>
+      <div class="header-controls">
+        <label for="currencySymbol" style="font-size:0.78rem;color:#cbd5e1;" data-i18n="currencyLabel">通貨</label>
+        <input type="text" id="currencySymbol" class="currency-input" value="¥" maxlength="6" aria-label="Currency Symbol">
+        <select id="langSelect" class="lang-select" aria-label="Language Selector">
+          <option value="AUTO" data-i18n="langAuto">AUTO (自動)</option>
+          <option value="ja">日本語</option>
+          <option value="en">English</option>
+          <option value="zh-CN">简体中文</option>
+          <option value="ko">한국어</option>
+          <option value="es">Español</option>
+          <option value="pt">Português</option>
+          <option value="fr">Français</option>
+          <option value="de">Deutsch</option>
+        </select>
+        <button type="button" class="btn-header btn-present" onclick="togglePresentationMode(true)">
+          <span>🖥️</span>
+          <span data-i18n="presentBtn">商談プレゼンモード</span>
+        </button>
+        <button type="button" class="btn-header" onclick="shareApp()">
+          <span>🔗</span>
+          <span data-i18n="shareBtn">知人に紹介</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 広告枠①：入力フォーム上部（レスポンシブ自動調整・誤タップ防止余白確保） -->
+  <div class="ad-container hide-in-present hide-in-print" aria-label="Advertisement">
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-8713063737815422"
+         data-ad-slot="6346072913"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+
+  <main id="mainContainer">
+    <!-- 左カラム：入力フォーム（プレゼンモード＆印刷時は自動非表示） -->
+    <section class="card hide-in-present hide-in-print" aria-label="Simulation Inputs">
+      <div class="section-title">
+        <span data-i18n="inputSectionTitle">1. 導入条件の入力（基本・詳細）</span>
+        <button type="button" class="btn-small" onclick="resetForm()" data-i18n="resetBtn">新規クリア</button>
+      </div>
+
+      <!-- 税抜／税込 表示ラベル切替トグル（税率自動計算なしの軽量仕様） -->
+      <div class="tax-toggle-bar">
+        <span data-i18n="lblTaxBasis">計算基準（表示ラベル）</span>
+        <div class="toggle-group" role="group" aria-label="Tax Basis Toggle">
+          <button type="button" class="toggle-btn active" id="btnTaxExcl" onclick="setTaxBasis('excl')" data-i18n="taxExcl">税抜</button>
+          <button type="button" class="toggle-btn" id="btnTaxIncl" onclick="setTaxBasis('incl')" data-i18n="taxIncl">税込</button>
+        </div>
+      </div>
+
+      <!-- 基本項目 -->
+      <div class="form-grid">
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="projectName" data-i18n="lblProjectName">案件名・車両/機器名</label>
+          <input type="text" id="projectName" placeholder="例：営業バン / 2tトラック / 業務用機器">
+        </div>
+        <div class="field">
+          <label for="quantity" data-i18n="lblQuantity">導入台数・数量</label>
+          <input type="number" id="quantity" value="1" min="1" step="1">
+          <span class="unit-note" data-i18n="noteQuantity">全金額に台数倍で一括反映</span>
+        </div>
+        <div class="field">
+          <label for="usageYears" data-i18n="lblUsageYears">使用予定年数（年）</label>
+          <input type="number" id="usageYears" value="5" min="1" max="30" step="1">
+        </div>
+        <div class="field">
+          <label for="assetPrice" data-i18n="lblAssetPrice">本体価格（1台あたり）</label>
+          <input type="number" id="assetPrice" value="3500000" min="0" step="any">
+        </div>
+        <div class="field">
+          <label for="leaseMonthly" data-i18n="lblLeaseMonthly">リース月額（1台あたり）</label>
+          <input type="number" id="leaseMonthly" value="64000" min="0" step="any">
+        </div>
+        <div class="field">
+          <label for="resaleValue" data-i18n="lblResaleValue">最終年の想定売却額（1台あたり）</label>
+          <input type="number" id="resaleValue" value="900000" min="0" step="any">
+        </div>
+        <div class="field">
+          <label for="loanRate" data-i18n="lblLoanRate">ローン年利（%）</label>
+          <input type="number" id="loanRate" value="2.8" min="0" max="100" step="0.1">
+        </div>
+        <div class="field">
+          <label for="targetDate" data-i18n="lblTargetDate">契約満了・売却目安時期</label>
+          <input type="month" id="targetDate">
+        </div>
+      </div>
+
+      <!-- 詳細オプション アコーディオン開閉ボタン -->
+      <button type="button" class="accordion-toggle" id="accordionBtn" onclick="toggleAccordion()">
+        <span data-i18n="accordionOpen">▼ 詳細条件（維持費・売却諸経費・実効税率・残クレ等）を開く</span>
+        <span id="accordionArrow">＋</span>
+      </button>
+
+      <!-- 詳細オプション領域 -->
+      <div class="accordion-panel" id="accordionPanel">
+        <!-- 初期費用＆維持費 -->
+        <div class="sub-group-title" data-i18n="subTitleCost">購入側の初期費用・年間維持費（1台あたり・公平比較）</div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="downPayment" data-i18n="lblDownPayment">購入時 頭金/初期費用（1台あたり）</label>
+            <input type="number" id="downPayment" value="300000" min="0" step="any">
+          </div>
+          <div class="field">
+            <label for="annualMaint" data-i18n="lblAnnualMaint">年間維持費:税/保険/保守（1台あたり）</label>
+            <input type="number" id="annualMaint" value="140000" min="0" step="any">
+          </div>
+        </div>
+
+        <!-- 売却時諸経費・税引後試算 -->
+        <div class="sub-group-title" data-i18n="subTitleTaxDisposal">売却時諸経費・税引後実質負担（概算）</div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="disposalCost" data-i18n="lblDisposalCost">売却時諸経費・原状回復費（1台あたり）</label>
+            <input type="number" id="disposalCost" value="0" min="0" step="any">
+          </div>
+          <div class="field">
+            <label for="taxRate" data-i18n="lblTaxRate">想定実効税率（%・任意）</label>
+            <input type="number" id="taxRate" value="0" min="0" max="80" step="0.5">
+          </div>
+        </div>
+
+        <!-- リース満了後＆途中解約 -->
+        <div class="sub-group-title" data-i18n="subTitleLeaseOpt">リース満了後の選択肢・リスク目安（1台あたり）</div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="leaseResidualRisk" data-i18n="lblLeaseResidualRisk">返却時の残価精算リスク額（1台あたり）</label>
+            <input type="number" id="leaseResidualRisk" value="0" min="0" step="any">
+          </div>
+          <div class="field">
+            <label for="leaseEarlyPenalty" data-i18n="lblLeaseEarlyPenalty">途中解約違約金目安（1台あたり）</label>
+            <input type="number" id="leaseEarlyPenalty" value="0" min="0" step="any">
+          </div>
+          <div class="field">
+            <label for="reLeaseMonthly" data-i18n="lblReLeaseMonthly">満了後の再リース月額（1台あたり）</label>
+            <input type="number" id="reLeaseMonthly" value="0" min="0" step="any">
+          </div>
+          <div class="field">
+            <label for="reLeaseYears" data-i18n="lblReLeaseYears">再リース延長年数（年）</label>
+            <input type="number" id="reLeaseYears" value="0" min="0" max="15" step="1">
+          </div>
+          <div class="field">
+            <label for="leaseBuyout" data-i18n="lblLeaseBuyout">満了時 買取オプション価格（1台あたり）</label>
+            <input type="number" id="leaseBuyout" value="0" min="0" step="any">
+          </div>
+        </div>
+
+        <!-- 残価設定型ローン（残クレ） -->
+        <div class="sub-group-title" data-i18n="subTitleBalloon">残価設定型ローン（残クレ）対応</div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="loanBalloon" data-i18n="lblLoanBalloon">最終回据置価格・残価（1台あたり）</label>
+            <input type="number" id="loanBalloon" value="0" min="0" step="any">
+          </div>
+        </div>
+      </div>
+
+      <!-- 自由メモ欄 -->
+      <div class="field" style="margin-bottom: 12px;">
+        <label for="internalMemo" data-i18n="lblMemo">社内・税務・減価償却メモ（商談モード・印刷時は非表示）</label>
+        <textarea id="internalMemo" rows="2" placeholder="例：即時償却可否、下取査定メモ、原価率など"></textarea>
+      </div>
+
+      <!-- 保存・計算アクション -->
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" onclick="calculateAndRender()">
+          <span>⚡</span>
+          <span data-i18n="calcBtn">即時再計算</span>
+        </button>
+        <button type="button" class="btn btn-success" onclick="saveCurrentCase()">
+          <span>💾</span>
+          <span data-i18n="saveCaseBtn">案件を保存</span>
+        </button>
+      </div>
+
+      <!-- 保存済み案件一覧 -->
+      <div style="margin-top: 18px;">
+        <div class="section-title">
+          <span data-i18n="savedCasesTitle">保存済み見積もり案件（比較・複製）</span>
+          <span id="savedCountBadge" style="font-size:0.78rem;color:var(--text-muted);">0</span>
+        </div>
+        <div class="saved-list" id="savedCasesList"></div>
+      </div>
+    </section>
+
+    <!-- 右カラム：比較結果＆損益分岐グラフ -->
+    <section class="card present-expand" aria-label="Comparison Results">
+      <!-- 印刷時のみ表示される提案書ヘッダー -->
+      <div class="print-only-header" id="printHeaderOutput">
+        <div class="print-meta-row">
+          <div>
+            <div style="font-size:1.15rem;font-weight:700;" id="printTitleText">導入比較ご提案書</div>
+            <div style="font-size:0.9rem;margin-top:4px;" id="printToText"></div>
+          </div>
+          <div style="text-align:right;font-size:0.82rem;">
+            <div id="printDateText"></div>
+            <div id="printFromText" style="margin-top:2px;"></div>
+          </div>
+        </div>
+        <div id="printNoteText" style="font-size:0.8rem;color:#334155;margin-top:6px;"></div>
+      </div>
+
+      <div class="section-title">
+        <span data-i18n="resultSectionTitle">2. 3方式 実質負担額＆損益分岐比較</span>
+        <span id="resultSummaryMeta" style="font-size:0.82rem;color:var(--accent);"></span>
+      </div>
+
+      <!-- プレゼンモード時の操作ガイド -->
+      <div class="present-hint" data-i18n="presentHint">
+        💡 任意のプランカードをクリック／タップすると「★ご提案プラン（推奨）」として強調表示できます。
+      </div>
+
+      <!-- 3プラン横並び結果カード -->
+      <div class="compare-grid" id="compareCardsContainer"></div>
+
+      <!-- 税率入力時のみ表示される1行注釈 -->
+      <div class="tax-note-inline" id="taxNoteBanner" data-i18n="taxNoteText">
+        ※減価償却期間や各国の税制により実際の節税タイミングは異なります。
+      </div>
+
+      <!-- 損益分岐点 折れ線グラフ（インラインSVG） -->
+      <div class="chart-wrap">
+        <div style="font-size:0.88rem;font-weight:700;margin-bottom:6px;" data-i18n="chartTitle">
+          経過年数別「累計実質負担額」推移＆損益分岐点（線形補間）
+        </div>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-dot" style="background:var(--lease-color);"></span><span data-i18n="planLeaseShort">①リース</span></span>
+          <span class="legend-item"><span class="legend-dot" style="background:var(--cash-color);"></span><span data-i18n="planCashShort">②現金一括</span></span>
+          <span class="legend-item"><span class="legend-dot" style="background:var(--loan-color);"></span><span data-i18n="planLoanShort">③ローン</span></span>
+        </div>
+        <div id="svgChartContainer" style="width:100%;overflow:hidden;"></div>
+        <div class="breakeven-callout" id="breakevenText"></div>
+      </div>
+
+      <!-- 印刷・PDF提案書用の任意宛先パネル（折りたたみ小パネル・普段は省スペース） -->
+      <div class="hide-in-present hide-in-print">
+        <button type="button" class="accordion-toggle" id="printMetaToggleBtn" onclick="togglePrintPanel()" style="margin-bottom:6px;">
+          <span data-i18n="printPanelOpen">▼ PDF/印刷レポート用 宛先・備考を入力（任意）</span>
+          <span id="printPanelArrow">＋</span>
+        </button>
+        <div class="accordion-panel" id="printMetaPanel" style="margin-bottom:10px;">
+          <div class="form-grid" style="margin-bottom:0;">
+            <div class="field">
+              <label for="printTo" data-i18n="lblPrintTo">提案先（御中）</label>
+              <input type="text" id="printTo" placeholder="例：株式会社〇〇 御中">
+            </div>
+            <div class="field">
+              <label for="printFrom" data-i18n="lblPrintFrom">提案元（会社名／担当者）</label>
+              <input type="text" id="printFrom" placeholder="例：△△商事 営業部 担当">
+            </div>
+            <div class="field" style="grid-column: 1 / -1;">
+              <label for="printNote" data-i18n="lblPrintNote">備考（見積有効期限など）</label>
+              <input type="text" id="printNote" placeholder="例：本試算の有効期限は発行日より30日間です">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- アクションボタン群 -->
+      <div class="btn-row hide-in-present hide-in-print">
+        <button type="button" class="btn btn-primary" onclick="copyProposalSummary()">
+          <span>📋</span>
+          <span data-i18n="copySummaryBtn">提案サマリー文をコピー</span>
+        </button>
+        <button type="button" class="btn btn-outline" onclick="printProposalReport()">
+          <span>🖨️</span>
+          <span data-i18n="printBtn">PDF / 印刷レポート</span>
+        </button>
+        <button type="button" class="btn btn-secondary" onclick="exportCSV()">
+          <span>📥</span>
+          <span data-i18n="exportCsvBtn">CSV出力</span>
+        </button>
+        <button type="button" class="btn btn-secondary" onclick="shareApp()">
+          <span>🔗</span>
+          <span data-i18n="shareBtn">知人に紹介</span>
+        </button>
+      </div>
+
+      <!-- 法的免責事項（結果画面直下・常時表示） -->
+      <div class="disclaimer-inline" data-i18n="disclaimerResult">
+        ※本シミュレーション結果は入力値に基づく概算試算であり、将来の売却価格・税務処理・会計上の正確性を保証するものではありません。最終的な契約・税務判断は税理士や契約先へご確認の上、ご自身の責任で行ってください。
+      </div>
+    </section>
+
+    <!-- 広告枠②：比較結果・グラフ直下（解説記事の前・誤タップ防止余白確保） -->
+    <div class="ad-container-inline full-span hide-in-present hide-in-print" aria-label="Advertisement">
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client="ca-pub-8713063737815422"
+           data-ad-slot="8178029333"
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
+
+    <!-- 解説記事・FAQセクション（SEO対策 & AdSense審査品質向上・主要8言語連動） -->
+    <article class="card article-card full-span hide-in-present hide-in-print" aria-label="Guide and FAQ">
+      <h2 data-i18n="artTitle">事業用車両・重機・設備のリースと購入の選び方・損益分岐点の見方</h2>
+      <p data-i18n="artIntro">
+        事業用車両や重機・業務用設備を導入する際、「リース契約」「現金一括購入」「ローン（残価設定型を含む）購入」のどれが最もお得か判断するのは簡単ではありません。このシミュレータを使えば、エクセル不要で複雑な設備投資のリースと購入の節税比較や、社用車のリース・買取・売却損益の計算をブラウザ上で即座に行えます。
+      </p>
+
+      <h3 data-i18n="artH1">1. 重機・設備のリース・現金・ローンにおける損益分岐点の見方</h3>
+      <p data-i18n="artP1">
+        短期間での入れ替えが想定される場合は、初期費用を抑えつつ月額費用が平準化されるリースが資金繰りに有利になりやすい傾向があります。一方で、使用年数が長くなるほど、売却時の下取り・残存価値を回収できる現金一括購入やローン購入が累計の実質負担額でリースを下回る「損益分岐点」が訪れます。本ツールの折れ線グラフでは、線形補間による年次推移からその分岐時期をひと目で確認できます。
+      </p>
+
+      <h3 data-i18n="artH2">2. 営業車の残価設定ローンとリースはどっちがお得？</h3>
+      <p data-i18n="artP2">
+        営業車を導入する際、月々の支払額を抑える選択肢として残価設定ローンとリースがよく比較されます。リースの場合は税金・保険・保守が月額に含まれることが多く事務手間を減らせますが、途中解約の違約金や返却時の原状回復・残価精算リスクに注意が必要です。購入（現金・残価設定ローン）の場合は車両が自社の資産となるため、走行距離制限がなく、状態が良ければ売却時に手元に資金を残せる点が強みです。
+      </p>
+
+      <h3 data-i18n="artH3">3. よくある質問（FAQ）</h3>
+      <div class="faq-item">
+        <div class="faq-q" data-i18n="faq1Q">Q. 複数台をまとめて導入する場合も比較できますか？</div>
+        <div class="faq-a" data-i18n="faq1A">A. はい。「導入台数・数量」に台数を入力すると、1台あたりで入力した本体価格・リース月額・維持費・売却想定額を一括で台数倍して計算します。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" data-i18n="faq2Q">Q. 税抜と税込は自動で税率計算されますか？</div>
+        <div class="faq-a" data-i18n="faq2A">A. 各国の税率差や税制改正による誤差を防ぐため、入力欄のトグルは「計算基準（税抜 / 税込）」のラベル切替のみ行います。ご入力いただいた金額の基準を揃えてご活用ください。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" data-i18n="faq3Q">Q. 想定実効税率を入力すると何が計算されますか？</div>
+        <div class="faq-a" data-i18n="faq3A">A. 0%より大きい数値を入力した場合のみ、全額損金算入時の目安として「実質総負担額 × (1 - 実効税率 / 100)」を税引後の参考値として各プランに表示します。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" data-i18n="faq4Q">Q. 入力した案件データや見積もり内容は外部サーバーに送信されますか？</div>
+        <div class="faq-a" data-i18n="faq4A">A. いいえ。入力値や保存済み案件はすべてお使いの端末ブラウザ内（LocalStorage）にのみ保存され、開発者や外部サーバーへ送信・保存されることは一切ありません。</div>
+      </div>
+    </article>
+  </main>
+<!-- フッター＆利用規約（法的免責の常時配置 ＋ about.html / privacy.html 相対パスリンク） -->
+  <footer class="hide-in-present hide-in-print">
+    <div class="terms-box">
+      <div style="font-weight:700;color:var(--primary);margin-bottom:4px;" data-i18n="termsTitle">利用規約・法的免責事項</div>
+      <p data-i18n="disclaimerTerms">
+        本アプリが提供するリース・ローン支払試算、売却回収見込み、損益分岐点、実質差額シミュレーション等のすべての出力は、ユーザーが入力した条件に基づく参考概算値です。運営者は税務・会計・契約上の正確性や将来の市場売却価格を一切保証せず、本アプリの利用に伴う損害・取引・税務判断の責任はすべてユーザー自身に帰属します。
+      </p>
+    </div>
+    <div class="footer-links">
+      <a href="./about.html" data-i18n="aboutLink">運営者情報・このサイトについて</a>
+      <a href="./privacy.html" data-i18n="privacyLink">プライバシーポリシー (Privacy Policy)</a>
+    </div>
+    <p style="margin-top:8px;">&copy; 2026 Equipment Lease vs Buy &amp; Resale Calculator</p>
+  </footer>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // ==========================================
+    // 1. 主要8言語 完全多言語辞書 (translations)
+    // ==========================================
+    const DEFAULT_CURRENCIES = {
+      'ja': '¥',
+      'en': '$',
+      'zh-CN': '¥',
+      'ko': '₩',
+      'es': '€',
+      'pt': '€',
+      'fr': '€',
+      'de': '€'
+    };
+
+    const translations = {
+      'ja': {
+        appTitle: '事業用車両・重機・設備「リースvs購入＆売却損益」分岐シミュレータ',
+        currencyLabel: '通貨',
+        langAuto: 'AUTO (自動)',
+        presentBtn: '商談プレゼンモード',
+        exitPresent: '編集に戻る（解除）',
+        shareBtn: '知人に紹介',
+        inputSectionTitle: '1. 導入条件の入力（基本・詳細）',
+        resetBtn: '新規クリア',
+        lblTaxBasis: '計算基準（表示ラベル）',
+        taxExcl: '税抜',
+        taxIncl: '税込',
+        lblProjectName: '案件名・車両/機器名',
+        phProjectName: '例：営業バン / 2tトラック / 業務用機器',
+        lblQuantity: '導入台数・数量',
+        noteQuantity: '全金額に台数倍で一括反映',
+        lblUsageYears: '使用予定年数（年）',
+        lblAssetPrice: '本体価格（1台あたり）',
+        lblLeaseMonthly: 'リース月額（1台あたり）',
+        lblResaleValue: '最終年の想定売却額（1台あたり）',
+        lblLoanRate: 'ローン年利（%）',
+        lblTargetDate: '契約満了・売却目安時期',
+        accordionOpen: '▼ 詳細条件（維持費・売却諸経費・実効税率・残クレ等）を開く',
+        accordionClose: '▲ 詳細条件を閉じる',
+        subTitleCost: '購入側の初期費用・年間維持費（1台あたり・公平比較）',
+        lblDownPayment: '購入時 頭金/初期費用（1台あたり）',
+        lblAnnualMaint: '年間維持費:税/保険/保守（1台あたり）',
+        subTitleTaxDisposal: '売却時諸経費・税引後実質負担（概算）',
+        lblDisposalCost: '売却時諸経費・原状回復費（1台あたり）',
+        lblTaxRate: '想定実効税率（%・任意）',
+        subTitleLeaseOpt: 'リース満了後の選択肢・リスク目安（1台あたり）',
+        lblLeaseResidualRisk: '返却時の残価精算リスク額（1台あたり）',
+        lblLeaseEarlyPenalty: '途中解約違約金目安（1台あたり）',
+        lblReLeaseMonthly: '満了後の再リース月額（1台あたり）',
+        lblReLeaseYears: '再リース延長年数（年）',
+        lblLeaseBuyout: '満了時 買取オプション価格（1台あたり）',
+        subTitleBalloon: '残価設定型ローン（残クレ）対応',
+        lblLoanBalloon: '最終回据置価格・残価（1台あたり）',
+        lblMemo: '社内・税務・減価償却メモ（商談モード・印刷時は非表示）',
+        phMemo: '例：即時償却可否、下取査定メモ、原価率など',
+        calcBtn: '即時再計算',
+        saveCaseBtn: '案件を保存',
+        savedCasesTitle: '保存済み見積もり案件（比較・複製）',
+        resultSectionTitle: '2. 3方式 実質負担額＆損益分岐比較',
+        presentHint: '💡 任意のプランカードをクリック／タップすると「★ご提案プラン（推奨）」として強調表示できます。',
+        planLeaseTitle: '① リース契約',
+        planCashTitle: '② 現金一括購入',
+        planLoanTitle: '③ ローン購入',
+        planLeaseShort: '①リース',
+        planCashShort: '②現金一括',
+        planLoanShort: '③ローン',
+        bestBadge: '最安・実質有利',
+        recommendBadge: 'ご提案プラン（推奨）',
+        rowTotalPay: '総支払額（維持費・金利込）',
+        rowResaleBack: '実質売却・買取調整',
+        rowNetCost: '実質手残り負担額',
+        rowMonthlyEq: '実質月額換算',
+        rowDailyEq: '1日あたり換算（÷30日）',
+        rowAfterTax: '税引後実質コスト目安',
+        rowEarlyRef: '参考：途中解約違約金目安',
+        taxNoteText: '※減価償却期間や各国の税制により実際の節税タイミングは異なります。',
+        chartTitle: '経過年数別「累計実質負担額」推移＆損益分岐点（線形補間）',
+        axisYear: '年',
+        beCashBetter: '損益分岐：約 {y} 年目以降は「現金一括購入」がリースより実質お得になります。',
+        beLoanBetter: '損益分岐：約 {y} 年目以降は「ローン購入」がリースより実質お得になります。',
+        beLeaseBetter: '全期間を通じて「リース契約」の方が実質負担を抑えられる試算です。',
+        printPanelOpen: '▼ PDF/印刷レポート用 宛先・備考を入力（任意）',
+        printPanelClose: '▲ 宛先・備考パネルを閉じる',
+        lblPrintTo: '提案先（御中）',
+        phPrintTo: '例：株式会社〇〇 御中',
+        lblPrintFrom: '提案元（会社名／担当者）',
+        phPrintFrom: '例：△△商事 営業部 担当',
+        lblPrintNote: '備考（見積有効期限など）',
+        phPrintNote: '例：本試算の有効期限は発行日より30日間です',
+        printTitleText: '導入比較ご提案書',
+        copySummaryBtn: '提案サマリー文をコピー',
+        printBtn: 'PDF / 印刷レポート',
+        exportCsvBtn: 'CSV出力',
+        disclaimerResult: '※本シミュレーション結果は入力値に基づく概算試算であり、将来の売却価格・税務処理・会計上の正確性を保証するものではありません。最終的な契約・税務判断は税理士や契約先へご確認の上、ご自身の責任で行ってください。',
+        artTitle: '事業用車両・重機・設備のリースと購入の選び方・損益分岐点の見方',
+        artIntro: '事業用車両や重機・業務用設備を導入する際、「リース契約」「現金一括購入」「ローン（残価設定型を含む）購入」のどれが最もお得か判断するのは簡単ではありません。このシミュレータを使えば、エクセル不要で複雑な設備投資のリースと購入の節税比較や、社用車のリース・買取・売却損益の計算をブラウザ上で即座に行えます。',
+        artH1: '1. 重機・設備のリース・現金・ローンにおける損益分岐点の見方',
+        artP1: '短期間での入れ替えが想定される場合は、初期費用を抑えつつ月額費用が平準化されるリースが資金繰りに有利になりやすい傾向があります。一方で、使用年数が長くなるほど、売却時の下取り・残存価値を回収できる現金一括購入やローン購入が累計の実質負担額でリースを下回る「損益分岐点」が訪れます。本ツールの折れ線グラフでは、線形補間による年次推移からその分岐時期をひと目で確認できます。',
+        artH2: '2. 営業車の残価設定ローンとリースはどっちがお得？',
+        artP2: '営業車を導入する際、月々の支払額を抑える選択肢として残価設定ローンとリースがよく比較されます。リースの場合は税金・保険・保守が月額に含まれることが多く事務手間を減らせますが、途中解約の違約金や返却時の原状回復・残価精算リスクに注意が必要です。購入（現金・残価設定ローン）の場合は車両が自社の資産となるため、走行距離制限がなく、状態が良ければ売却時に手元に資金を残せる点が強みです。',
+        artH3: '3. よくある質問（FAQ）',
+        faq1Q: 'Q. 複数台をまとめて導入する場合も比較できますか？',
+        faq1A: 'A. はい。「導入台数・数量」に台数を入力すると、1台あたりで入力した本体価格・リース月額・維持費・売却想定額を一括で台数倍して計算します。',
+        faq2Q: 'Q. 税抜と税込は自動で税率計算されますか？',
+        faq2A: 'A. 各国の税率差や税制改正による誤差を防ぐため、入力欄のトグルは「計算基準（税抜 / 税込）」のラベル切替のみ行います。ご入力いただいた金額の基準を揃えてご活用ください。',
+        faq3Q: 'Q. 想定実効税率を入力すると何が計算されますか？',
+        faq3A: 'A. 0%より大きい数値を入力した場合のみ、全額損金算入時の目安として「実質総負担額 × (1 - 実効税率 / 100)」を税引後の参考値として各プランに表示します。',
+        faq4Q: 'Q. 入力した案件データや見積もり内容は外部サーバーに送信されますか？',
+        faq4A: 'A. いいえ。入力値や保存済み案件はすべてお使いの端末ブラウザ内（LocalStorage）にのみ保存され、開発者や外部サーバーへ送信・保存されることは一切ありません。',
+        termsTitle: '利用規約・法的免責事項',
+        disclaimerTerms: '本アプリが提供するリース・ローン支払試算、売却回収見込み、損益分岐点、実質差額シミュレーション等のすべての出力は、ユーザーが入力した条件に基づく参考概算値です。運営者は税務・会計・契約上の正確性や将来の市場売却価格を一切保証せず、本アプリの利用に伴う損害・取引・税務判断の責任はすべてユーザー自身に帰属します。',
+        aboutLink: '運営者情報・このサイトについて',
+        privacyLink: 'プライバシーポリシー (Privacy Policy)',
+        loadBtn: '読込',
+        dupBtn: '複製',
+        delBtn: '削除',
+        noSavedMsg: '保存された案件はまだありません。',
+        toastSaved: '案件を保存しました',
+        toastDuplicated: '案件を複製して読み込みました',
+        toastCopied: '提案サマリーをクリップボードにコピーしました',
+        toastShared: '紹介用URLとメッセージをコピーしました',
+        toastCsv: 'CSVファイルを出力しました',
+        defaultCaseName: '新規導入試算',
+        shareText: '事業用車両・重機・設備の「リース vs 現金・残クレ購入＆売却損益」を一瞬で横並び比較できる無料シミュレータ！',
+        unitCount: '台/式'
+      },
+      'en': {
+        appTitle: 'Equipment Lease vs Buy & Resale Calculator',
+        currencyLabel: 'Currency',
+        langAuto: 'AUTO',
+        presentBtn: 'Client Presentation Mode',
+        exitPresent: 'Exit Presentation',
+        shareBtn: 'Share Tool',
+        inputSectionTitle: '1. Equipment & Financing Inputs',
+        resetBtn: 'Clear Form',
+        lblTaxBasis: 'Price Basis (Display Label)',
+        taxExcl: 'Excl. Tax',
+        taxIncl: 'Incl. Tax',
+        lblProjectName: 'Project / Asset Name',
+        phProjectName: 'e.g. Delivery Van / Excavator / Clinic Device',
+        lblQuantity: 'Quantity (Units)',
+        noteQuantity: 'Multiplies all per-unit amounts',
+        lblUsageYears: 'Planned Usage (Years)',
+        lblAssetPrice: 'Purchase Price (per unit)',
+        lblLeaseMonthly: 'Monthly Lease Payment (per unit)',
+        lblResaleValue: 'Est. Resale Value (per unit)',
+        lblLoanRate: 'Loan Annual Interest Rate (%)',
+        lblTargetDate: 'Target End / Resale Month',
+        accordionOpen: '▼ Advanced Options (Maint., Disposal, Tax Rate, Balloon)',
+        accordionClose: '▲ Hide Advanced Options',
+        subTitleCost: 'Purchase Upfront & Annual Maintenance (per unit)',
+        lblDownPayment: 'Down Payment / Upfront Fee (per unit)',
+        lblAnnualMaint: 'Annual Maintenance: Tax/Ins/Svc (per unit)',
+        subTitleTaxDisposal: 'Disposal Cost & After-Tax Estimate',
+        lblDisposalCost: 'Disposal / Restoration Fee (per unit)',
+        lblTaxRate: 'Est. Effective Tax Rate (%, optional)',
+        subTitleLeaseOpt: 'Lease End Options & Early Exit (per unit)',
+        lblLeaseResidualRisk: 'Residual Settlement Risk (per unit)',
+        lblLeaseEarlyPenalty: 'Est. Early Termination Penalty (per unit)',
+        lblReLeaseMonthly: 'Post-Term Re-Lease Monthly (per unit)',
+        lblReLeaseYears: 'Re-Lease Extension (Years)',
+        lblLeaseBuyout: 'End-of-Term Buyout Price (per unit)',
+        subTitleBalloon: 'Balloon Loan Option',
+        lblLoanBalloon: 'Final Balloon Payment (per unit)',
+        lblMemo: 'Internal / Tax Notes (Hidden in Presentation & Print)',
+        phMemo: 'e.g. Depreciation notes, dealer quote margin...',
+        calcBtn: 'Recalculate',
+        saveCaseBtn: 'Save Case',
+        savedCasesTitle: 'Saved Quotes (Compare & Duplicate)',
+        resultSectionTitle: '2. Net Cost & Break-Even Comparison',
+        presentHint: '💡 Click or tap any plan card to highlight it as your Recommended Proposal.',
+        planLeaseTitle: '① Lease Plan',
+        planCashTitle: '② Cash Purchase',
+        planLoanTitle: '③ Loan Purchase',
+        planLeaseShort: '① Lease',
+        planCashShort: '② Cash',
+        planLoanShort: '③ Loan',
+        bestBadge: 'Lowest Net Cost',
+        recommendBadge: 'Recommended Plan',
+        rowTotalPay: 'Total Outflow (incl. Maint/Int)',
+        rowResaleBack: 'Net Resale / Buyout Adj.',
+        rowNetCost: 'Net Effective Cost',
+        rowMonthlyEq: 'Effective Monthly Cost',
+        rowDailyEq: 'Daily Cost Est. (÷30 days)',
+        rowAfterTax: 'Est. After-Tax Net Cost',
+        rowEarlyRef: 'Ref: Est. Early Exit Penalty',
+        taxNoteText: '*Actual tax savings timing varies depending on depreciation schedules and local tax laws.',
+        chartTitle: 'Cumulative Net Cost & Break-Even Point (Linear Interpolation)',
+        axisYear: 'Yr',
+        beCashBetter: 'Break-Even: Cash Purchase becomes cheaper than Lease after ~{y} yrs.',
+        beLoanBetter: 'Break-Even: Loan Purchase becomes cheaper than Lease after ~{y} yrs.',
+        beLeaseBetter: 'Lease maintains the lowest net cost throughout the planned period.',
+        printPanelOpen: '▼ Add Proposal Header / Recipient for PDF Print (Optional)',
+        printPanelClose: '▲ Close Print Header Panel',
+        lblPrintTo: 'Prepared For (Client)',
+        phPrintTo: 'e.g. Acme Logistics Inc.',
+        lblPrintFrom: 'Prepared By (Company / Rep)',
+        phPrintFrom: 'e.g. Sales Dept. / John Doe',
+        lblPrintNote: 'Notes (Quote Validity, etc.)',
+        phPrintNote: 'e.g. Valid for 30 days from date of issue.',
+        printTitleText: 'Equipment Lease vs Buy Proposal',
+        copySummaryBtn: 'Copy Proposal Summary',
+        printBtn: 'PDF / Print Report',
+        exportCsvBtn: 'Export CSV',
+        disclaimerResult: '*Disclaimer: Results are rough estimates based on user inputs. Accuracy of tax treatment, accounting, or future resale value is not guaranteed. Consult a professional advisor before making financial decisions.',
+        artTitle: 'How to Choose Between Equipment Lease and Purchase with Resale Value',
+        artIntro: 'When acquiring commercial vehicles or machinery, deciding between a lease, cash purchase, or balloon loan is complex. This free equipment lease vs buy calculator with resale value helps small businesses visualize their commercial vehicle lease vs loan break even chart and net cost after tax right in the browser without spreadsheets.',
+        artH1: '1. Understanding the Machinery Financing vs Cash Purchase Break-Even Point',
+        artP1: 'For short replacement cycles, leasing keeps upfront cash low and monthly payments predictable. However, over longer ownership periods, recovering resale value makes cash or loan financing drop below cumulative lease payments. Our interactive SVG chart uses linear interpolation so you can spot the exact crossover year.',
+        artH2: '2. Balloon Loan vs Lease Comparison for Small Business Fleets',
+        artP2: 'A fleet lease vs buy net cost after tax calculator reveals key trade-offs. Leases often bundle maintenance and taxes into one fee, but watch out for mileage limits, restoration fees, and early termination penalties. Loans and cash purchases build asset equity with full operational freedom.',
+        artH3: '3. Frequently Asked Questions (FAQ)',
+        faq1Q: 'Q. Can I compare a fleet of multiple units at once?',
+        faq1A: 'A. Yes. Set the Quantity field to the number of units and all per-unit costs, maintenance, and resale values will be multiplied automatically.',
+        faq2Q: 'Q. Does the Excl./Incl. Tax toggle calculate tax automatically?',
+        faq2A: 'A. No. To avoid errors across different countries and changing tax rates, it switches the display label only. Please enter all figures on the same tax basis.',
+        faq3Q: 'Q. How is the Est. After-Tax Net Cost calculated?',
+        faq3A: 'A. When an effective tax rate above 0% is entered, it displays Net Effective Cost × (1 - Tax Rate / 100) as a simplified full-deduction benchmark.',
+        faq4Q: 'Q. Is my quote data sent to any external server?',
+        faq4A: 'A. Never. All inputs and saved quotes remain strictly inside your browser using LocalStorage.',
+        termsTitle: 'Terms of Use & Legal Disclaimer',
+        disclaimerTerms: 'All lease/loan calculations, resale estimates, break-even charts, and net cost comparisons provided by this tool are rough approximations based solely on user-entered values. The operator makes no warranties regarding tax, accounting, or future market resale prices and assumes zero liability for any damages or decisions arising from use of this tool.',
+        aboutLink: 'About Us & Operator Info',
+        privacyLink: 'Privacy Policy',
+        loadBtn: 'Load',
+        dupBtn: 'Duplicate',
+        delBtn: 'Delete',
+        noSavedMsg: 'No saved cases yet.',
+        toastSaved: 'Case saved locally',
+        toastDuplicated: 'Case duplicated and loaded',
+        toastCopied: 'Proposal summary copied to clipboard',
+        toastShared: 'Tool URL and message copied to clipboard',
+        toastCsv: 'CSV file exported',
+        defaultCaseName: 'Equipment Quote',
+        shareText: 'Compare Equipment Lease vs Cash/Balloon Loan & Resale Break-Even instantly with this free tool!',
+        unitCount: 'unit(s)'
+      },
+      'zh-CN': {
+        appTitle: '商用车辆·重机·设备“租赁vs购买及残值损益”盈亏平衡模拟器',
+        currencyLabel: '货币',
+        langAuto: 'AUTO (自动)',
+        presentBtn: '客户演示模式',
+        exitPresent: '退出演示模式',
+        shareBtn: '推荐给同行',
+        inputSectionTitle: '1. 输入引入条件（基础·高级选项）',
+        resetBtn: '清空重填',
+        lblTaxBasis: '计算基准（显示标签）',
+        taxExcl: '不含税',
+        taxIncl: '含税',
+        lblProjectName: '项目/设备名称',
+        phProjectName: '例：厢式货车 / 挖掘机 / 商用设备',
+        lblQuantity: '引入数量（台/套）',
+        noteQuantity: '所有单价金额按数量倍计算',
+        lblUsageYears: '预计使用年限（年）',
+        lblAssetPrice: '设备原价（每台）',
+        lblLeaseMonthly: '每月租金（每台）',
+        lblResaleValue: '期末预计残值（每台）',
+        lblLoanRate: '贷款年利率（%）',
+        lblTargetDate: '合同到期/出售目标月份',
+        accordionOpen: '▼ 展开高级选项（维护费·处置费·税率·气球贷）',
+        accordionClose: '▲ 收起高级选项',
+        subTitleCost: '购买方首付及年维护费（每台）',
+        lblDownPayment: '购买首付款/初期费用（每台）',
+        lblAnnualMaint: '年均维护费:税/险/保养（每台）',
+        subTitleTaxDisposal: '出售处置费与税后净成本估算',
+        lblDisposalCost: '出售手续费/复原费（每台）',
+        lblTaxRate: '预计有效税率（%·可选）',
+        subTitleLeaseOpt: '租期结束选项及违约金参考（每台）',
+        lblLeaseResidualRisk: '归还时残值差额风险金（每台）',
+        lblLeaseEarlyPenalty: '提前解约违约金参考（每台）',
+        lblReLeaseMonthly: '期满后续租月租金（每台）',
+        lblReLeaseYears: '续租延长年限（年）',
+        lblLeaseBuyout: '期满买断价格（每台）',
+        subTitleBalloon: '残值气球贷（尾款方案）',
+        lblLoanBalloon: '最后一期尾款/残值（每台）',
+        lblMemo: '内部/税务/折旧备注（演示及打印时自动隐藏）',
+        phMemo: '例：折旧政策、渠道报价利润备注等',
+        calcBtn: '立即重算',
+        saveCaseBtn: '保存方案',
+        savedCasesTitle: '已保存报价方案（对比·复制）',
+        resultSectionTitle: '2. 三种方案净支出与盈亏平衡对比',
+        presentHint: '💡 点击任意方案卡片可将其高亮标记为“★推荐方案”。',
+        planLeaseTitle: '① 租赁方案',
+        planCashTitle: '② 全款购买',
+        planLoanTitle: '③ 贷款购买',
+        planLeaseShort: '① 租赁',
+        planCashShort: '② 全款',
+        planLoanShort: '③ 贷款',
+        bestBadge: '净成本最优',
+        recommendBadge: '推荐提案方案',
+        rowTotalPay: '总支出（含维护/利息）',
+        rowResaleBack: '净残值回收/买断调整',
+        rowNetCost: '实际净承担成本',
+        rowMonthlyEq: '折合每月净成本',
+        rowDailyEq: '折合每日成本（÷30天）',
+        rowAfterTax: '税后净成本参考',
+        rowEarlyRef: '参考：提前解约违约金',
+        taxNoteText: '※因折旧年限及各国税制不同，实际节税时间点会有所差异。',
+        chartTitle: '按使用年限“累计净承担成本”趋势与盈亏平衡点（线性插值）',
+        axisYear: '年',
+        beCashBetter: '盈亏平衡：使用约 {y} 年后，“全款购买”比租赁更划算。',
+        beLoanBetter: '盈亏平衡：使用约 {y} 年后，“贷款购买”比租赁更划算。',
+        beLeaseBetter: '在预计使用期内，“租赁方案”始终保持最低净成本。',
+        printPanelOpen: '▼ 填写PDF/打印报告抬头与备注（可选）',
+        printPanelClose: '▲ 收起打印抬头面板',
+        lblPrintTo: '客户名称',
+        phPrintTo: '例：XX物流有限公司',
+        lblPrintFrom: '报价方（公司/负责人）',
+        phPrintFrom: '例：XX设备销售部',
+        lblPrintNote: '备注（报价有效期等）',
+        phPrintNote: '例：本报价自发出之日起30日内有效。',
+        printTitleText: '设备引入对比提案书',
+        copySummaryBtn: '复制提案摘要文本',
+        printBtn: 'PDF / 打印报告',
+        exportCsvBtn: '导出CSV',
+        disclaimerResult: '※免责声明：本模拟结果仅为基于输入条件的粗略估算，不保证未来残值、税务或会计处理的准确性。最终决策请咨询专业顾问并自行承担责任。',
+        artTitle: '商用车辆与设备“租赁vs购买”选择指南及盈亏平衡点解析',
+        artIntro: '在引入商用车辆、重型机械或办公设备时，在租赁、全款购买和气球贷款之间做出选择往往非常复杂。本免费工具无需Excel即可在浏览器中实时计算净支出、残值损益和税后成本对比。',
+        artH1: '1. 如何查看盈亏平衡点',
+        artP1: '短期使用或频繁更换设备时，租赁有助于平滑现金流。使用周期越长，购买方案因可回收期末残值而越具优势。上方SVG折线图通过线性插值直观展示交叉年份。',
+        artH2: '2. 气球贷与租赁的区别',
+        artP2: '租赁通常包含维护与税费但存在提前解约违约金及里程限制；购买方案则拥有资产所有权与处置自由度。',
+        artH3: '3. 常见问题（FAQ）',
+        faq1Q: 'Q. 支持多台设备批量对比吗？',
+        faq1A: 'A. 支持。在“引入数量”中填写台数后，系统会自动将单台金额乘以数量计算。',
+        faq2Q: 'Q. 不含税/含税切换会自动计算税率吗？',
+        faq2A: 'A. 不会。为避免各国税率差异，仅切换显示标签，请统一金额口径输入。',
+        faq3Q: 'Q. 填写有效税率后如何计算？',
+        faq3A: 'A. 大于0%时，将显示“净承担成本 × (1 - 税率 / 100)”作为全额抵扣参考值。',
+        faq4Q: 'Q. 数据会上传到外部服务器吗？',
+        faq4A: 'A. 不会。所有数据仅保存在您本地浏览器LocalStorage中。',
+        termsTitle: '使用条款与法律免责声明',
+        disclaimerTerms: '本应用提供的租赁与贷款测算、残值回收预估、盈亏平衡图表等所有输出均为基于用户输入数据的参考估算值。运营方不对税务、会计或未来市场售价作任何保证，因使用本应用产生的任何损失或决策责任均由用户自行承担。',
+        aboutLink: '关于我们与运营者信息',
+        privacyLink: '隐私政策 (Privacy Policy)',
+        loadBtn: '载入',
+        dupBtn: '复制',
+        delBtn: '删除',
+        noSavedMsg: '暂无已保存的方案。',
+        toastSaved: '方案已保存至本地',
+        toastDuplicated: '已复制并载入方案',
+        toastCopied: '提案摘要已复制到剪贴板',
+        toastShared: '推荐链接与文案已复制',
+        toastCsv: 'CSV文件已导出',
+        defaultCaseName: '新设备引入测算',
+        shareText: '商用车辆·重机·设备“租赁 vs 购买及残值损益”一键横向对比免费计算器！',
+        unitCount: '台/套'
+      },
+      'ko': {
+        appTitle: '상용차·중장비·설비 「리스 vs 구매 및 매각손익」 분기 시뮬레이터',
+        currencyLabel: '통화',
+        langAuto: 'AUTO (자동)',
+        presentBtn: '고객 프레젠테이션 모드',
+        exitPresent: '편집으로 돌아가기',
+        shareBtn: '지인에게 추천',
+        inputSectionTitle: '1. 도입 조건 입력 (기본·상세 옵션)',
+        resetBtn: '초기화',
+        lblTaxBasis: '계산 기준 (표시 라벨)',
+        taxExcl: '부가세 별도',
+        taxIncl: '부가세 포함',
+        lblProjectName: '프로젝트 / 차량·장비명',
+        phProjectName: '예: 영업용 밴 / 굴삭기 / 의료·매장 장비',
+        lblQuantity: '도입 대수·수량',
+        noteQuantity: '모든 단가 금액에 수량배 일괄 적용',
+        lblUsageYears: '예상 사용 기간 (년)',
+        lblAssetPrice: '본체 가격 (1대당)',
+        lblLeaseMonthly: '월 리스료 (1대당)',
+        lblResaleValue: '예상 매각가 (1대당)',
+        lblLoanRate: '할부·대출 연이율 (%)',
+        lblTargetDate: '계약 만료·매각 목표 시기',
+        accordionOpen: '▼ 상세 조건 열기 (유지비·처분비·세율·유예할부)',
+        accordionClose: '▲ 상세 조건 닫기',
+        subTitleCost: '구매 초기비용 및 연간 유지비 (1대당)',
+        lblDownPayment: '구매 선수금/초기비용 (1대당)',
+        lblAnnualMaint: '연간 유지비:세금/보험/정비 (1대당)',
+        subTitleTaxDisposal: '매각 제비용 및 세후 실질부담 추산',
+        lblDisposalCost: '매각 제비용/원상복구비 (1대당)',
+        lblTaxRate: '예상 실효세율 (%·선택)',
+        subTitleLeaseOpt: '리스 만기 옵션 및 중도해지 (1대당)',
+        lblLeaseResidualRisk: '반납 시 잔가 정산 리스크 (1대당)',
+        lblLeaseEarlyPenalty: '중도해지 위약금 예상액 (1대당)',
+        lblReLeaseMonthly: '만기 후 재리스 월 납입금 (1대당)',
+        lblReLeaseYears: '재리스 연장 기간 (년)',
+        lblLeaseBuyout: '만기 시 인수 옵션 가격 (1대당)',
+        subTitleBalloon: '잔가보장형 할부(유예할부) 대응',
+        lblLoanBalloon: '최종회 유예금/잔가 (1대당)',
+        lblMemo: '사내·세무 메모 (프레젠테이션·인쇄 시 숨김)',
+        phMemo: '예: 감가상각 여부, 딜러 견적 마진 메모 등',
+        calcBtn: '즉시 재계산',
+        saveCaseBtn: '견적 저장',
+        savedCasesTitle: '저장된 견적 목록 (비교·복제)',
+        resultSectionTitle: '2. 3가지 방식 실질 부담액 및 손익분기 비교',
+        presentHint: '💡 원하는 플랜 카드를 클릭/탭하면 「★추천 제안 플랜」으로 강조 표시됩니다.',
+        planLeaseTitle: '① 리스 계약',
+        planCashTitle: '② 현금 일시불 구매',
+        planLoanTitle: '③ 할부·대출 구매',
+        planLeaseShort: '① 리스',
+        planCashShort: '② 현금일시불',
+        planLoanShort: '③ 할부·대출',
+        bestBadge: '최저 실질 부담',
+        recommendBadge: '추천 제안 플랜',
+        rowTotalPay: '총 납입액 (유지비·이자 포함)',
+        rowResaleBack: '실질 매각·인수 조정액',
+        rowNetCost: '실질 순부담 비용',
+        rowMonthlyEq: '실질 월 환산 비용',
+        rowDailyEq: '1일 환산 비용 (÷30일)',
+        rowAfterTax: '세후 실질 비용 참고',
+        rowEarlyRef: '참고: 중도해지 위약금 예상',
+        taxNoteText: '※감가상각 기간 및 국가별 세제에 따라 실제 절세 시점은 다를 수 있습니다.',
+        chartTitle: '경과 연수별 「누적 실질 부담액」 추이 및 손익분기점 (선형보간)',
+        axisYear: '년',
+        beCashBetter: '손익분기: 약 {y}년 이후부터 「현금 일시불 구매」가 리스보다 유리합니다.',
+        beLoanBetter: '손익분기: 약 {y}년 이후부터 「할부·대출 구매」가 리스보다 유리합니다.',
+        beLeaseBetter: '전체 사용 기간 동안 「리스 계약」의 실질 부담이 가장 적습니다.',
+        printPanelOpen: '▼ PDF/인쇄 보고서 수신처·비고 입력 (선택)',
+        printPanelClose: '▲ 인쇄 정보 패널 닫기',
+        lblPrintTo: '수신 (고객명)',
+        phPrintTo: '예: (주)OO물류 귀중',
+        lblPrintFrom: '발신 (회사명/담당자)',
+        phPrintFrom: '예: OO상사 영업부',
+        lblPrintNote: '비고 (견적 유효기간 등)',
+        phPrintNote: '예: 본 견적의 유효기간은 발행일로부터 30일입니다.',
+        printTitleText: '도입 비교 제안서',
+        copySummaryBtn: '제안 요약 텍스트 복사',
+        printBtn: 'PDF / 인쇄 보고서',
+        exportCsvBtn: 'CSV 내보내기',
+        disclaimerResult: '※면책조항: 본 시뮬레이션 결과는 입력값에 기반한 개산치이며, 향후 매각 가격이나 세무·회계 처리의 정확성을 보장하지 않습니다. 최종 판단은 전문가와 상의 후 본인 책임하에 진행하십시오.',
+        artTitle: '상용차·장비 리스 vs 구매 선택 가이드 및 손익분기점 분석',
+        artIntro: '상용차나 중장비를 도입할 때 리스, 현금 일시불, 유예할부 중 유리한 방식을 엑셀 없이 브라우저에서 바로 비교할 수 있는 무료 시뮬레이터입니다.',
+        artH1: '1. 손익분기점 확인 방법',
+        artP1: '단기 교체 시에는 리스가 유리하지만, 장기 보유 시에는 중고 매각가를 회수할 수 있는 구매 방식이 유리해지는 손익분기점이 발생합니다.',
+        artH2: '2. 유예할부와 리스 비교',
+        artP2: '리스는 세금·보험 관리가 편하지만 중도해지 위약금에 주의해야 합니다. 구매는 자산 소유권과 주행거리 자유가 장점입니다.',
+        artH3: '3. 자주 묻는 질문 (FAQ)',
+        faq1Q: 'Q. 여러 대를 한 번에 비교할 수 있나요?',
+        faq1A: 'A. 네. 도입 대수에 수량을 입력하면 1대당 입력 금액이 자동으로 배수 계산됩니다.',
+        faq2Q: 'Q. 부가세 별도/포함 토글은 자동 계산되나요?',
+        faq2A: 'A. 아니요. 표시 라벨만 전환되므로 동일한 기준으로 금액을 입력해 주세요.',
+        faq3Q: 'Q. 실효세율 입력 시 어떻게 계산되나요?',
+        faq3A: 'A. 0% 초과 입력 시 실질 순부담 비용 × (1 - 세율/100) 참고치를 표시합니다.',
+        faq4Q: 'Q. 입력 데이터가 서버로 전송되나요?',
+        faq4A: 'A. 아니요. 모든 데이터는 브라우저 LocalStorage에만 안전하게 저장됩니다.',
+        termsTitle: '이용약관 및 법적 면책조항',
+        disclaimerTerms: '본 앱이 제공하는 리스·할부 계산, 매각 회수 전망, 손익분기점 등 모든 출력은 사용자 입력 조건에 따른 참고용 개산치입니다. 운영자는 세무·회계 정확성이나 향후 시장 매각가를 보증하지 않으며, 이용에 따른 모든 책임은 사용자 본인에게 있습니다.',
+        aboutLink: '운영자 정보 및 사이트 소개',
+        privacyLink: '개인정보처리방침 (Privacy Policy)',
+        loadBtn: '불러오기',
+        dupBtn: '복제',
+        delBtn: '삭제',
+        noSavedMsg: '저장된 견적이 아직 없습니다.',
+        toastSaved: '견적이 저장되었습니다',
+        toastDuplicated: '견적을 복제하여 불러왔습니다',
+        toastCopied: '제안 요약문이 클립보드에 복사되었습니다',
+        toastShared: '추천 URL과 안내문이 복사되었습니다',
+        toastCsv: 'CSV 파일이 출력되었습니다',
+        defaultCaseName: '신규 도입 시산',
+        shareText: '상용차·중장비·설비 「리스 vs 현금·유예할부 & 매각손익」을 한눈에 비교하는 무료 시뮬레이터!',
+        unitCount: '대'
+      },
+'es': {
+        appTitle: 'Calculadora Leasing vs Compra y Reventa de Equipos',
+        currencyLabel: 'Moneda',
+        langAuto: 'AUTO',
+        presentBtn: 'Modo Presentación Cliente',
+        exitPresent: 'Salir de Presentación',
+        shareBtn: 'Compartir Herramienta',
+        inputSectionTitle: '1. Datos del Equipo y Financiación',
+        resetBtn: 'Limpiar',
+        lblTaxBasis: 'Base de Cálculo (Etiqueta)',
+        taxExcl: 'Sin Imp.',
+        taxIncl: 'Con Imp.',
+        lblProjectName: 'Nombre del Proyecto / Equipo',
+        phProjectName: 'ej. Furgoneta / Excavadora / Equipo Médico',
+        lblQuantity: 'Cantidad (Unidades)',
+        noteQuantity: 'Multiplica todos los importes unitarios',
+        lblUsageYears: 'Años de Uso Previstos',
+        lblAssetPrice: 'Precio de Compra (por unidad)',
+        lblLeaseMonthly: 'Cuota Mensual de Leasing (por unidad)',
+        lblResaleValue: 'Valor Residual / Reventa (por unidad)',
+        lblLoanRate: 'Tasa Anual Préstamo (%)',
+        lblTargetDate: 'Mes Objetivo Fin / Reventa',
+        accordionOpen: '▼ Opciones Avanzadas (Mant., Gastos, Tasa Fiscal, Cuota Final)',
+        accordionClose: '▲ Ocultar Opciones Avanzadas',
+        subTitleCost: 'Pago Inicial y Mantenimiento Anual (por unidad)',
+        lblDownPayment: 'Pago Inicial / Entrada (por unidad)',
+        lblAnnualMaint: 'Mantenimiento Anual: Imp./Seg./Serv. (por unidad)',
+        subTitleTaxDisposal: 'Gastos de Venta y Estimación Después de Impuestos',
+        lblDisposalCost: 'Gastos de Venta / Restauración (por unidad)',
+        lblTaxRate: 'Tasa Fiscal Efectiva Est. (%, opcional)',
+        subTitleLeaseOpt: 'Opciones Fin de Leasing y Riesgos (por unidad)',
+        lblLeaseResidualRisk: 'Riesgo Liquidación Residual (por unidad)',
+        lblLeaseEarlyPenalty: 'Penalización Cancelación Anticipada (por unidad)',
+        lblReLeaseMonthly: 'Cuota Mensual Re-leasing (por unidad)',
+        lblReLeaseYears: 'Años Extensión Re-leasing',
+        lblLeaseBuyout: 'Precio Opción de Compra Final (por unidad)',
+        subTitleBalloon: 'Préstamo con Cuota Final (Balloon)',
+        lblLoanBalloon: 'Cuota Final / Valor Residual (por unidad)',
+        lblMemo: 'Notas Internas / Fiscales (Ocultas en Presentación e Impresión)',
+        phMemo: 'ej. Amortización, margen comercial...',
+        calcBtn: 'Recalcular',
+        saveCaseBtn: 'Guardar Caso',
+        savedCasesTitle: 'Presupuestos Guardados (Comparar y Duplicar)',
+        resultSectionTitle: '2. Costo Neto y Punto de Equilibrio',
+        presentHint: '💡 Haz clic o toca cualquier tarjeta para destacarla como Plan Recomendado.',
+        planLeaseTitle: '① Plan Leasing',
+        planCashTitle: '② Compra al Contado',
+        planLoanTitle: '③ Compra con Préstamo',
+        planLeaseShort: '① Leasing',
+        planCashShort: '② Contado',
+        planLoanShort: '③ Préstamo',
+        bestBadge: 'Menor Costo Neto',
+        recommendBadge: 'Plan Recomendado',
+        rowTotalPay: 'Desembolso Total (incl. Mant./Int.)',
+        rowResaleBack: 'Ajuste Reventa Neta / Compra Final',
+        rowNetCost: 'Costo Neto Efectivo',
+        rowMonthlyEq: 'Costo Mensual Equivalente',
+        rowDailyEq: 'Costo Diario Est. (÷30 días)',
+        rowAfterTax: 'Costo Neto Post-Impuestos Est.',
+        rowEarlyRef: 'Ref: Penalización Cancelación Anticipada',
+        taxNoteText: '*El momento real del ahorro fiscal varía según los plazos de amortización y las leyes fiscales locales.',
+        chartTitle: 'Costo Neto Acumulado y Punto de Equilibrio (Interpolación Lineal)',
+        axisYear: 'Año',
+        beCashBetter: 'Equilibrio: Comprar al contado es más rentable que el leasing tras ~{y} años.',
+        beLoanBetter: 'Equilibrio: Comprar con préstamo es más rentable que el leasing tras ~{y} años.',
+        beLeaseBetter: 'El leasing mantiene el menor costo neto durante todo el período.',
+        printPanelOpen: '▼ Añadir Encabezado / Destinatario para PDF (Opcional)',
+        printPanelClose: '▲ Cerrar Panel de Impresión',
+        lblPrintTo: 'Preparado para (Cliente)',
+        phPrintTo: 'ej. Logística S.A.',
+        lblPrintFrom: 'Preparado por (Empresa / Agente)',
+        phPrintFrom: 'ej. Dept. Comercial',
+        lblPrintNote: 'Notas (Validez del presupuesto, etc.)',
+        phPrintNote: 'ej. Válido por 30 días desde su emisión.',
+        printTitleText: 'Propuesta Comparativa Leasing vs Compra',
+        copySummaryBtn: 'Copiar Resumen de Propuesta',
+        printBtn: 'Informe PDF / Imprimir',
+        exportCsvBtn: 'Exportar CSV',
+        disclaimerResult: '*Aviso legal: Los resultados son estimaciones aproximadas basadas en sus datos. No se garantiza exactitud fiscal, contable ni valor futuro de reventa. Consulte a un asesor profesional.',
+        artTitle: 'Cómo Elegir entre Leasing y Compra de Equipos con Valor Residual',
+        artIntro: 'Al adquirir vehículos comerciales o maquinaria, decidir entre leasing, compra al contado o préstamo con cuota final es clave. Esta calculadora gratuita permite visualizar el punto de equilibrio y el costo neto después de impuestos sin necesidad de Excel.',
+        artH1: '1. Cómo interpretar el punto de equilibrio',
+        artP1: 'Para ciclos cortos, el leasing mantiene bajo el desembolso inicial. Con un uso más prolongado, recuperar el valor de reventa hace que comprar resulte más económico.',
+        artH2: '2. Préstamo con cuota final vs leasing',
+        artP2: 'El leasing suele incluir mantenimiento e impuestos pero conlleva penalizaciones por cancelación anticipada. La compra ofrece propiedad del activo y libertad de uso.',
+        artH3: '3. Preguntas Frecuentes (FAQ)',
+        faq1Q: 'P. ¿Puedo comparar varias unidades a la vez?',
+        faq1A: 'R. Sí. Al introducir la cantidad, todos los importes unitarios se multiplican automáticamente.',
+        faq2Q: 'P. ¿El selector Sin Imp./Con Imp. calcula los impuestos automáticamente?',
+        faq2A: 'R. No. Solo cambia la etiqueta visual; ingrese todos los importes bajo la misma base.',
+        faq3Q: 'P. ¿Cómo se calcula el costo después de impuestos?',
+        faq3A: 'R. Si ingresa una tasa mayor a 0%, se muestra Costo Neto × (1 - Tasa / 100) como referencia.',
+        faq4Q: 'P. ¿Mis datos se envían a un servidor externo?',
+        faq4A: 'R. No. Todo se guarda únicamente en el navegador (LocalStorage).',
+        termsTitle: 'Términos de Uso y Aviso Legal',
+        disclaimerTerms: 'Todos los cálculos de leasing/préstamo, estimaciones de reventa y gráficos de equilibrio son aproximaciones basadas únicamente en los datos ingresados por el usuario. El operador no garantiza precios futuros de mercado ni exactitud fiscal y no asume responsabilidad alguna.',
+        aboutLink: 'Sobre Nosotros e Información del Operador',
+        privacyLink: 'Política de Privacidad (Privacy Policy)',
+        loadBtn: 'Cargar',
+        dupBtn: 'Duplicar',
+        delBtn: 'Eliminar',
+        noSavedMsg: 'Aún no hay casos guardados.',
+        toastSaved: 'Caso guardado localmente',
+        toastDuplicated: 'Caso duplicado y cargado',
+        toastCopied: 'Resumen copiado al portapapeles',
+        toastShared: 'Enlace e invitación copiados',
+        toastCsv: 'Archivo CSV exportado',
+        defaultCaseName: 'Presupuesto Equipo',
+        shareText: '¡Compara Leasing vs Compra al Contado/Préstamo y Punto de Equilibrio de equipos al instante!',
+        unitCount: 'ud(s)'
+      },
+      'pt': {
+        appTitle: 'Calculadora Leasing vs Compra e Revenda de Equipamentos',
+        currencyLabel: 'Moeda',
+        langAuto: 'AUTO',
+        presentBtn: 'Modo Apresentação Cliente',
+        exitPresent: 'Sair da Apresentação',
+        shareBtn: 'Compartilhar Ferramenta',
+        inputSectionTitle: '1. Dados do Equipamento e Financiamento',
+        resetBtn: 'Limpar',
+        lblTaxBasis: 'Base de Cálculo (Rótulo)',
+        taxExcl: 'Sem Imp.',
+        taxIncl: 'Com Imp.',
+        lblProjectName: 'Nome do Projeto / Equipamento',
+        phProjectName: 'ex. Van de Entrega / Escavadeira / Equip. Médico',
+        lblQuantity: 'Quantidade (Unidades)',
+        noteQuantity: 'Multiplica todos os valores unitários',
+        lblUsageYears: 'Anos Previstos de Uso',
+        lblAssetPrice: 'Preço de Compra (por unidade)',
+        lblLeaseMonthly: 'Mensalidade do Leasing (por unidade)',
+        lblResaleValue: 'Valor de Revenda Est. (por unidade)',
+        lblLoanRate: 'Taxa Anual Empréstimo (%)',
+        lblTargetDate: 'Mês Alvo Término / Revenda',
+        accordionOpen: '▼ Opções Avançadas (Manut., Despesas, Imposto, Balão)',
+        accordionClose: '▲ Ocultar Opções Avançadas',
+        subTitleCost: 'Entrada e Manutenção Anual (por unidade)',
+        lblDownPayment: 'Entrada / Custo Inicial (por unidade)',
+        lblAnnualMaint: 'Manutenção Anual: Imp./Seg./Serv. (por unidade)',
+        subTitleTaxDisposal: 'Despesas de Venda e Estimativa Líquida de Impostos',
+        lblDisposalCost: 'Custos de Venda / Restauração (por unidade)',
+        lblTaxRate: 'Alíquota Efetiva Est. (%, opcional)',
+        subTitleLeaseOpt: 'Opções Pós-Leasing e Riscos (por unidade)',
+        lblLeaseResidualRisk: 'Risco de Ajuste Residual (por unidade)',
+        lblLeaseEarlyPenalty: 'Multa Rescisão Antecipada (por unidade)',
+        lblReLeaseMonthly: 'Mensalidade Re-leasing (por unidade)',
+        lblReLeaseYears: 'Anos Extensão Re-leasing',
+        lblLeaseBuyout: 'Preço Opção de Compra Final (por unidade)',
+        subTitleBalloon: 'Financiamento com Parcela Balão',
+        lblLoanBalloon: 'Parcela Final / Residual (por unidade)',
+        lblMemo: 'Notas Internas / Fiscais (Ocultas na Apresentação e Impressão)',
+        phMemo: 'ex. Depreciação, margem comercial...',
+        calcBtn: 'Recalcular',
+        saveCaseBtn: 'Salvar Caso',
+        savedCasesTitle: 'Cotações Salvas (Comparar e Duplicar)',
+        resultSectionTitle: '2. Custo Líquido e Ponto de Equilíbrio',
+        presentHint: '💡 Clique ou toque em qualquer cartão para destacá-lo como Plano Recomendado.',
+        planLeaseTitle: '① Plano Leasing',
+        planCashTitle: '② Compra à Vista',
+        planLoanTitle: '③ Compra Financiada',
+        planLeaseShort: '① Leasing',
+        planCashShort: '② À Vista',
+        planLoanShort: '③ Financiado',
+        bestBadge: 'Menor Custo Líquido',
+        recommendBadge: 'Plano Recomendado',
+        rowTotalPay: 'Desembolso Total (incl. Manut./Juros)',
+        rowResaleBack: 'Ajuste Revenda Líquida / Compra',
+        rowNetCost: 'Custo Líquido Efetivo',
+        rowMonthlyEq: 'Custo Mensal Equivalente',
+        rowDailyEq: 'Custo Diário Est. (÷30 dias)',
+        rowAfterTax: 'Custo Líquido Pós-Imposto Est.',
+        rowEarlyRef: 'Ref: Multa Rescisão Antecipada',
+        taxNoteText: '*O momento real da economia fiscal varia conforme os prazos de depreciação e a legislação local.',
+        chartTitle: 'Custo Líquido Acumulado e Ponto de Equilíbrio (Interpolação Linear)',
+        axisYear: 'Ano',
+        beCashBetter: 'Equilíbrio: Comprar à vista torna-se mais vantajoso que o leasing após ~{y} anos.',
+        beLoanBetter: 'Equilíbrio: Financiar torna-se mais vantajoso que o leasing após ~{y} anos.',
+        beLeaseBetter: 'O leasing mantém o menor custo líquido durante todo o período.',
+        printPanelOpen: '▼ Adicionar Cabeçalho / Destinatário para PDF (Opcional)',
+        printPanelClose: '▲ Fechar Painel de Impressão',
+        lblPrintTo: 'Preparado para (Cliente)',
+        phPrintTo: 'ex. Transportes Ltda.',
+        lblPrintFrom: 'Preparado por (Empresa / Consultor)',
+        phPrintFrom: 'ex. Equipe Comercial',
+        lblPrintNote: 'Observações (Validade da proposta, etc.)',
+        phPrintNote: 'ex. Válido por 30 dias a partir da emissão.',
+        printTitleText: 'Proposta Comparativa Leasing vs Compra',
+        copySummaryBtn: 'Copiar Resumo da Proposta',
+        printBtn: 'Relatório PDF / Imprimir',
+        exportCsvBtn: 'Exportar CSV',
+        disclaimerResult: '*Aviso legal: Os resultados são estimativas aproximadas baseadas nos dados inseridos. Não garantimos precisão fiscal, contábil ou valor futuro de revenda. Consulte um contador.',
+        artTitle: 'Como Escolher entre Leasing e Compra de Equipamentos com Valor Residual',
+        artIntro: 'Ao adquirir veículos comerciais ou máquinas, escolher entre leasing, compra à vista ou financiamento exige análise precisa. Esta calculadora gratuita mostra o ponto de equilíbrio e o custo líquido pós-imposto direto no navegador.',
+        artH1: '1. Entendendo o ponto de equilíbrio',
+        artP1: 'Em prazos curtos, o leasing reduz o desembolso inicial. No longo prazo, recuperar o valor de revenda torna a compra mais vantajosa.',
+        artH2: '2. Financiamento balão vs leasing',
+        artP2: 'O leasing pode incluir manutenção, mas possui multas de rescisão. A compra garante a propriedade do bem e maior flexibilidade.',
+        artH3: '3. Perguntas Frequentes (FAQ)',
+        faq1Q: 'P. Posso comparar várias unidades ao mesmo tempo?',
+        faq1A: 'R. Sim. Informe a quantidade e todos os valores unitários serão multiplicados automaticamente.',
+        faq2Q: 'P. O botão Sem Imp./Com Imp. calcula impostos automaticamente?',
+        faq2A: 'R. Não. Ele alterna apenas o rótulo visual; informe os valores na mesma base.',
+        faq3Q: 'P. Como funciona o cálculo pós-imposto?',
+        faq3A: 'R. Com alíquota acima de 0%, exibe Custo Líquido × (1 - Alíquota / 100) como referência.',
+        faq4Q: 'P. Meus dados são enviados para servidores externos?',
+        faq4A: 'R. Não. Tudo fica salvo apenas no LocalStorage do seu navegador.',
+        termsTitle: 'Termos de Uso e Isenção de Responsabilidade',
+        disclaimerTerms: 'Todos os cálculos de leasing/financiamento, estimativas de revenda e gráficos de equilíbrio são aproximações baseadas apenas nos valores inseridos pelo usuário. O operador não garante preços futuros de mercado nem precisão fiscal.',
+        aboutLink: 'Sobre Nós e Informações do Operador',
+        privacyLink: 'Política de Privacidade (Privacy Policy)',
+        loadBtn: 'Carregar',
+        dupBtn: 'Duplicar',
+        delBtn: 'Excluir',
+        noSavedMsg: 'Nenhum caso salvo ainda.',
+        toastSaved: 'Caso salvo localmente',
+        toastDuplicated: 'Caso duplicado e carregado',
+        toastCopied: 'Resumo copiado para a área de transferência',
+        toastShared: 'Link e convite copiados',
+        toastCsv: 'Arquivo CSV exportado',
+        defaultCaseName: 'Cotação Equipamento',
+        shareText: 'Compare Leasing vs Compra à Vista/Financiada e Ponto de Equilíbrio de equipamentos na hora!',
+        unitCount: 'un.'
+      },
+      'fr': {
+        appTitle: 'Calculateur Leasing vs Achat et Revente d’Équipements',
+        currencyLabel: 'Devise',
+        langAuto: 'AUTO',
+        presentBtn: 'Mode Présentation Client',
+        exitPresent: 'Quitter Présentation',
+        shareBtn: 'Partager l’Outil',
+        inputSectionTitle: '1. Paramètres d’Équipement et Financement',
+        resetBtn: 'Effacer',
+        lblTaxBasis: 'Base de Calcul (Libellé)',
+        taxExcl: 'HT',
+        taxIncl: 'TTC',
+        lblProjectName: 'Nom du Projet / Équipement',
+        phProjectName: 'ex. Utilitaire / Pelleteuse / Matériel Médical',
+        lblQuantity: 'Quantité (Unités)',
+        noteQuantity: 'Multiplie tous les montants unitaires',
+        lblUsageYears: 'Durée d’Utilisation Prévue (Ans)',
+        lblAssetPrice: 'Prix d’Achat (par unité)',
+        lblLeaseMonthly: 'Loyer Mensuel Leasing (par unité)',
+        lblResaleValue: 'Valeur de Revente Est. (par unité)',
+        lblLoanRate: 'Taux Annuel Crédit (%)',
+        lblTargetDate: 'Mois Cible Fin / Revente',
+        accordionOpen: '▼ Options Avancées (Entretien, Frais, Impôt, Ballon)',
+        accordionClose: '▲ Masquer Options Avancées',
+        subTitleCost: 'Apport et Entretien Annuel (par unité)',
+        lblDownPayment: 'Apport Initial / Frais (par unité)',
+        lblAnnualMaint: 'Entretien Annuel: Taxe/Assur./Maint. (par unité)',
+        subTitleTaxDisposal: 'Frais de Cession et Coût Net Après Impôts',
+        lblDisposalCost: 'Frais de Vente / Remise en État (par unité)',
+        lblTaxRate: 'Taux d’Imposition Effectif Est. (%, opt.)',
+        subTitleLeaseOpt: 'Options Fin de Leasing et Risques (par unité)',
+        lblLeaseResidualRisk: 'Risque Régularisation Résiduelle (par unité)',
+        lblLeaseEarlyPenalty: 'Pénalité Résiliation Anticipée (par unité)',
+        lblReLeaseMonthly: 'Loyer Mensuel Prolongation (par unité)',
+        lblReLeaseYears: 'Années Prolongation Re-leasing',
+        lblLeaseBuyout: 'Prix Option d’Achat Finale (par unité)',
+        subTitleBalloon: 'Crédit Ballon (Dernière Échéance Majorée)',
+        lblLoanBalloon: 'Dernière Échéance / Résiduel (par unité)',
+        lblMemo: 'Notes Internes / Fiscales (Masquées en Présentation et Impression)',
+        phMemo: 'ex. Amortissement, marge commerciale...',
+        calcBtn: 'Recalculer',
+        saveCaseBtn: 'Enregistrer',
+        savedCasesTitle: 'Devis Enregistrés (Comparer et Dupliquer)',
+        resultSectionTitle: '2. Coût Net et Seuil de Rentabilité',
+        presentHint: '💡 Cliquez ou touchez une carte pour la mettre en avant comme Plan Recommandé.',
+        planLeaseTitle: '① Contrat Leasing',
+        planCashTitle: '② Achat Comptant',
+        planLoanTitle: '③ Achat à Crédit',
+        planLeaseShort: '① Leasing',
+        planCashShort: '② Comptant',
+        planLoanShort: '③ Crédit',
+        bestBadge: 'Coût Net Minimal',
+        recommendBadge: 'Plan Recommandé',
+        rowTotalPay: 'Total Versé (incl. Entretien/Intérêts)',
+        rowResaleBack: 'Ajustement Revente Nette / Rachat',
+        rowNetCost: 'Coût Net Réel',
+        rowMonthlyEq: 'Coût Mensuel Équivalent',
+        rowDailyEq: 'Coût Journalier Est. (÷30 j.)',
+        rowAfterTax: 'Coût Net Après Impôts Est.',
+        rowEarlyRef: 'Réf : Pénalité Résiliation Anticipée',
+        taxNoteText: '*Le calendrier réel des économies fiscales varie selon les règles d’amortissement et la fiscalité locale.',
+        chartTitle: 'Coût Net Cumulé et Seuil de Rentabilité (Interpolation Linéaire)',
+        axisYear: 'An',
+        beCashBetter: 'Seuil : L’achat comptant devient plus avantageux que le leasing après ~{y} ans.',
+        beLoanBetter: 'Seuil : L’achat à crédit devient plus avantageux que le leasing après ~{y} ans.',
+        beLeaseBetter: 'Le leasing conserve le coût net le plus bas sur toute la période.',
+        printPanelOpen: '▼ Ajouter Destinataire / Remarques pour PDF (Optionnel)',
+        printPanelClose: '▲ Fermer le Panneau d’Impression',
+        lblPrintTo: 'Destinataire (Client)',
+        phPrintTo: 'ex. Société Logistique SA',
+        lblPrintFrom: 'Émetteur (Société / Contact)',
+        phPrintFrom: 'ex. Service Commercial',
+        lblPrintNote: 'Remarques (Validité du devis, etc.)',
+        phPrintNote: 'ex. Valable 30 jours à compter de la date d’émission.',
+        printTitleText: 'Proposition Comparative Leasing vs Achat',
+        copySummaryBtn: 'Copier le Résumé Proposition',
+        printBtn: 'Rapport PDF / Imprimer',
+        exportCsvBtn: 'Exporter CSV',
+        disclaimerResult: '*Avertissement : Les résultats sont des estimations approximatives basées sur vos saisies. L’exactitude fiscale, comptable ou la valeur future de revente n’est pas garantie.',
+        artTitle: 'Comment Choisir entre Leasing et Achat d’Équipement avec Valeur de Revente',
+        artIntro: 'Ce simulateur gratuit compare en un clic le leasing, l’achat comptant et le crédit ballon avec valeur de revente et seuil de rentabilité sans tableur Excel.',
+        artH1: '1. Comprendre le seuil de rentabilité',
+        artP1: 'Pour une courte durée, le leasing préserve la trésorerie. Sur le long terme, la revente rend l’achat plus rentable.',
+        artH2: '2. Crédit ballon vs leasing',
+        artP2: 'Le leasing regroupe souvent l’entretien mais impose des pénalités en cas de résiliation anticipée. L’achat offre la propriété du bien.',
+        artH3: '3. Questions Fréquentes (FAQ)',
+        faq1Q: 'Q. Puis-je simuler plusieurs unités en même temps ?',
+        faq1A: 'R. Oui. Saisissez la quantité et tous les montants unitaires sont multipliés automatiquement.',
+        faq2Q: 'Q. Le bouton HT/TTC calcule-t-il la TVA ?',
+        faq2A: 'R. Non. Il change uniquement l’étiquette d’affichage ; utilisez la même base pour toutes vos saisies.',
+        faq3Q: 'Q. Comment est calculé le coût après impôts ?',
+        faq3A: 'R. Si un taux > 0% est saisi, le coût net × (1 - Taux / 100) est affiché à titre indicatif.',
+        faq4Q: 'Q. Mes données sont-elles envoyées sur un serveur ?',
+        faq4A: 'R. Non. Toutes vos données restent dans le LocalStorage de votre navigateur.',
+        termsTitle: 'Conditions d’Utilisation et Mentions Légales',
+        disclaimerTerms: 'Tous les calculs de leasing/crédit, estimations de revente et graphiques de rentabilité sont des approximations basées uniquement sur les données saisies. L’éditeur ne garantit aucune valeur future de marché ni exactitude fiscale.',
+        aboutLink: 'À propos et Mentions de l’Éditeur',
+        privacyLink: 'Politique de Confidentialité (Privacy Policy)',
+        loadBtn: 'Charger',
+        dupBtn: 'Dupliquer',
+        delBtn: 'Supprimer',
+        noSavedMsg: 'Aucun devis enregistré.',
+        toastSaved: 'Devis enregistré localement',
+        toastDuplicated: 'Devis dupliqué et chargé',
+        toastCopied: 'Résumé copié dans le presse-papiers',
+        toastShared: 'Lien et message copiés',
+        toastCsv: 'Fichier CSV exporté',
+        defaultCaseName: 'Devis Équipement',
+        shareText: 'Comparez Leasing vs Achat Comptant/Crédit et Seuil de Rentabilité d’équipements en un clic !',
+        unitCount: 'u.'
+      },
+      'de': {
+        appTitle: 'Leasing vs. Kauf & Restwert-Rechner für Maschinen & Fuhrpark',
+        currencyLabel: 'Währung',
+        langAuto: 'AUTO',
+        presentBtn: 'Kunden-Präsentationsmodus',
+        exitPresent: 'Präsentation beenden',
+        shareBtn: 'Tool teilen',
+        inputSectionTitle: '1. Objekt- & Finanzierungsdaten',
+        resetBtn: 'Zurücksetzen',
+        lblTaxBasis: 'Berechnungsbasis (Anzeige)',
+        taxExcl: 'Netto',
+        taxIncl: 'Brutto',
+        lblProjectName: 'Projekt- / Objektname',
+        phProjectName: 'z.B. Transporter / Bagger / Praxisgerät',
+        lblQuantity: 'Anzahl / Menge',
+        noteQuantity: 'Multipliziert alle Stückpreise',
+        lblUsageYears: 'Geplante Nutzungsdauer (Jahre)',
+        lblAssetPrice: 'Kaufpreis (pro Einheit)',
+        lblLeaseMonthly: 'Monatliche Leasingrate (pro Einheit)',
+        lblResaleValue: 'Restwert / Verkaufserlös (pro Einheit)',
+        lblLoanRate: 'Kreditzins p.a. (%)',
+        lblTargetDate: 'Zielmonat Vertragsende / Verkauf',
+        accordionOpen: '▼ Erweiterte Optionen (Wartung, Kosten, Steuer, Schlussrate)',
+        accordionClose: '▲ Erweiterte Optionen ausblenden',
+        subTitleCost: 'Anzahlung & Jährliche Wartung (pro Einheit)',
+        lblDownPayment: 'Anzahlung / Einmalkosten (pro Einheit)',
+        lblAnnualMaint: 'Jährliche Wartung: Steuer/Vers./Serv. (pro Einheit)',
+        subTitleTaxDisposal: 'Verkaufskosten & Schätzung nach Steuern',
+        lblDisposalCost: 'Verkaufs- / Rückgabekosten (pro Einheit)',
+        lblTaxRate: 'Geschätzter Steuersatz (%, optional)',
+        subTitleLeaseOpt: 'Leasingende-Optionen & Risiken (pro Einheit)',
+        lblLeaseResidualRisk: 'Restwert-Ausgleichsrisiko (pro Einheit)',
+        lblLeaseEarlyPenalty: 'Vorfälligkeitsentschädigung (pro Einheit)',
+        lblReLeaseMonthly: 'Monatsrate Anschlussleasing (pro Einheit)',
+        lblReLeaseYears: 'Verlängerung Anschlussleasing (Jahre)',
+        lblLeaseBuyout: 'Kaufpreisoption Vertragsende (pro Einheit)',
+        subTitleBalloon: 'Ballonfinanzierung (Schlussrate)',
+        lblLoanBalloon: 'Schlussrate / Restwert (pro Einheit)',
+        lblMemo: 'Interne Notizen (In Präsentation & Druck ausgeblendet)',
+        phMemo: 'z.B. AfA-Notizen, Händlermarge...',
+        calcBtn: 'Neu berechnen',
+        saveCaseBtn: 'Fall speichern',
+        savedCasesTitle: 'Gespeicherte Angebote (Vergleichen & Duplizieren)',
+        resultSectionTitle: '2. Netto-Kosten & Break-Even-Vergleich',
+        presentHint: '💡 Klicken oder tippen Sie auf eine Karte, um sie als Empfohlenen Plan hervorzuheben.',
+        planLeaseTitle: '① Leasing',
+        planCashTitle: '② Barkauf',
+        planLoanTitle: '③ Kreditkauf',
+        planLeaseShort: '① Leasing',
+        planCashShort: '② Barkauf',
+        planLoanShort: '③ Kredit',
+        bestBadge: 'Günstigste Netto-Kosten',
+        recommendBadge: 'Empfohlener Plan',
+        rowTotalPay: 'Gesamtzahlung (inkl. Wartung/Zinsen)',
+        rowResaleBack: 'Netto-Restwert- / Übernahme-Anpassung',
+        rowNetCost: 'Effektive Netto-Belastung',
+        rowMonthlyEq: 'Effektive Monatskosten',
+        rowDailyEq: 'Tageskosten Est. (÷30 Tage)',
+        rowAfterTax: 'Effektive Kosten nach Steuern Est.',
+        rowEarlyRef: 'Info: Vorfälligkeitsentschädigung',
+        taxNoteText: '*Der tatsächliche Steuervorteil hängt von Abschreibungsfristen und lokalem Steuerrecht ab.',
+        chartTitle: 'Kumulierte Netto-Kosten & Break-Even-Punkt (Lineare Interpolation)',
+        axisYear: 'J.',
+        beCashBetter: 'Break-Even: Barkauf wird nach ca. {y} Jahren günstiger als Leasing.',
+        beLoanBetter: 'Break-Even: Kreditkauf wird nach ca. {y} Jahren günstiger als Leasing.',
+        beLeaseBetter: 'Leasing bietet über den gesamten Zeitraum die geringste Netto-Belastung.',
+        printPanelOpen: '▼ Empfänger / Hinweise für PDF-Druck eingeben (Optional)',
+        printPanelClose: '▲ Druckbereich schließen',
+        lblPrintTo: 'Angebot für (Kunde)',
+        phPrintTo: 'z.B. Muster Logistik GmbH',
+        lblPrintFrom: 'Erstellt von (Firma / Kontakt)',
+        phPrintFrom: 'z.B. Vertriebsabteilung',
+        lblPrintNote: 'Hinweise (Gültigkeit des Angebots usw.)',
+        phPrintNote: 'z.B. Gültig für 30 Tage ab Ausstellungsdatum.',
+        printTitleText: 'Vergleichsangebot Leasing vs. Kauf',
+        copySummaryBtn: 'Angebotszusammenfassung kopieren',
+        printBtn: 'PDF / Druckbericht',
+        exportCsvBtn: 'CSV exportieren',
+        disclaimerResult: '*Haftungsausschluss: Alle Ergebnisse sind unverbindliche Schätzwerte auf Basis Ihrer Eingaben. Keine Gewähr für steuerliche Behandlung oder künftige Restwerte.',
+        artTitle: 'Leasing vs. Kauf bei Maschinen & Fahrzeugen: Break-Even richtig nutzen',
+        artIntro: 'Mit diesem kostenlosen Rechner vergleichen Sie Leasing, Barkauf und Ballonfinanzierung inklusive Restwert und Steuervorteil direkt im Browser ohne Excel.',
+        artH1: '1. Den Break-Even-Punkt verstehen',
+        artP1: 'Bei kurzer Nutzungsdauer schont Leasing die Liquidität. Bei längerer Nutzung senkt der Wiederverkaufswert die Gesamtkosten beim Kauf.',
+        artH2: '2. Ballonkredit vs. Leasing',
+        artP2: 'Leasing bündelt oft Wartung, birgt aber Risiken bei vorzeitiger Kündigung. Eigentum bietet volle Flexibilität.',
+        artH3: '3. Häufig gestellte Fragen (FAQ)',
+        faq1Q: 'F. Kann ich mehrere Einheiten gleichzeitig berechnen?',
+        faq1A: 'A. Ja. Über das Feld „Anzahl“ werden alle Stückpreise automatisch multipliziert.',
+        faq2Q: 'F. Berechnet der Netto/Brutto-Schalter Steuern automatisch?',
+        faq2A: 'A. Nein. Er schaltet nur die Beschriftung um; bitte geben Sie alle Beträge auf derselben Basis ein.',
+        faq3Q: 'F. Wie wird der Wert nach Steuern berechnet?',
+        faq3A: 'A. Bei einem Steuersatz > 0% wird Netto-Belastung × (1 - Steuersatz / 100) als Richtwert angezeigt.',
+        faq4Q: 'F. Werden Daten an externe Server gesendet?',
+        faq4A: 'A. Nein. Alle Daten bleiben lokal im Browser (LocalStorage).',
+        termsTitle: 'Nutzungsbedingungen & Haftungsausschluss',
+        disclaimerTerms: 'Alle Leasing-/Kreditberechnungen, Restwertprognosen und Break-Even-Grafiken sind Näherungswerte auf Basis der Nutzereingaben. Der Betreiber übernimmt keine Haftung für steuerliche oder finanzielle Entscheidungen.',
+        aboutLink: 'Über uns & Impressum / Betreiber',
+        privacyLink: 'Datenschutzerklärung (Privacy Policy)',
+        loadBtn: 'Laden',
+        dupBtn: 'Duplizieren',
+        delBtn: 'Löschen',
+        noSavedMsg: 'Noch keine gespeicherten Fälle.',
+        toastSaved: 'Fall lokal gespeichert',
+        toastDuplicated: 'Fall dupliziert und geladen',
+        toastCopied: 'Zusammenfassung in Zwischenablage kopiert',
+        toastShared: 'Link und Einladung kopiert',
+        toastCsv: 'CSV-Datei exportiert',
+        defaultCaseName: 'Objektkalkulation',
+        shareText: 'Leasing vs. Barkauf/Ballonkredit & Restwert-Break-Even für Maschinen & Fahrzeuge sofort vergleichen!',
+        unitCount: 'Stk.'
+      }
+    };
+
+    // ==========================================
+    // 2. 状態管理・URLパラメータ優先言語判定
+    // ==========================================
+    const STORAGE_KEY_CASES = 'equip_lease_buy_cases_v2';
+    const STORAGE_KEY_PREFS = 'equip_lease_buy_prefs_v2';
+    let currentLang = 'ja';
+    let currentTaxBasis = 'excl'; // 'excl' | 'incl'
+    let recommendedPlanKey = null; // プレゼンモード時の強調プラン ('lease' | 'cash' | 'loan' | null)
+
+    function getUrlLangParam() {
+      const params = new URLSearchParams(window.location.search);
+      const raw = (params.get('lang') || '').trim().toLowerCase();
+      if (!raw) return null;
+      if (raw === 'zh' || raw === 'zh-cn') return 'zh-CN';
+      if (['ja', 'en', 'ko', 'es', 'pt', 'fr', 'de'].includes(raw)) return raw;
+      return null;
+    }
+
+    function detectSystemLang() {
+      const navLang = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
+      if (navLang.startsWith('ja')) return 'ja';
+      if (navLang.startsWith('zh')) return 'zh-CN';
+      if (navLang.startsWith('ko')) return 'ko';
+      if (navLang.startsWith('es')) return 'es';
+      if (navLang.startsWith('pt')) return 'pt';
+      if (navLang.startsWith('fr')) return 'fr';
+      if (navLang.startsWith('de')) return 'de';
+      return 'en';
+    }
+
+    function resolveLangCode(selectedValue) {
+      return selectedValue === 'AUTO' ? detectSystemLang() : selectedValue;
+    }
+
+    function updateLanguage(selectedValue, isInit = false) {
+      const langSelect = document.getElementById('langSelect');
+      if (langSelect) langSelect.value = selectedValue;
+
+      const resolved = resolveLangCode(selectedValue);
+      currentLang = translations[resolved] ? resolved : 'en';
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = 'ltr';
+
+      const dict = translations[currentLang];
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key] !== undefined) {
+          el.textContent = dict[key];
+        }
+      });
+
+      const placeholders = {
+        projectName: 'phProjectName',
+        internalMemo: 'phMemo',
+        printTo: 'phPrintTo',
+        printFrom: 'phPrintFrom',
+        printNote: 'phPrintNote'
+      };
+      Object.keys(placeholders).forEach(id => {
+        const el = document.getElementById(id);
+        if (el && dict[placeholders[id]]) {
+          el.placeholder = dict[placeholders[id]];
+        }
+      });
+
+      const panel = document.getElementById('accordionPanel');
+      const accSpan = document.querySelector('#accordionBtn span[data-i18n]');
+      if (panel && accSpan) {
+        accSpan.textContent = panel.classList.contains('open') ? dict.accordionClose : dict.accordionOpen;
+      }
+
+      const pPanel = document.getElementById('printMetaPanel');
+      const pSpan = document.querySelector('#printMetaToggleBtn span[data-i18n]');
+      if (pPanel && pSpan) {
+        pSpan.textContent = pPanel.classList.contains('open') ? dict.printPanelClose : dict.printPanelOpen;
+      }
+
+      const currencyInput = document.getElementById('currencySymbol');
+      const prefs = JSON.parse(localStorage.getItem(STORAGE_KEY_PREFS) || '{}');
+      if (!isInit || !prefs.customCurrencyEdited) {
+        currencyInput.value = DEFAULT_CURRENCIES[currentLang] || '$';
+      }
+
+      savePrefs(selectedValue, currencyInput.value, prefs.customCurrencyEdited || false);
+      renderSavedCases();
+      calculateAndRender();
+    }
+
+    function savePrefs(langSetting, currency, customCurrencyEdited) {
+      const prev = JSON.parse(localStorage.getItem(STORAGE_KEY_PREFS) || '{}');
+      localStorage.setItem(STORAGE_KEY_PREFS, JSON.stringify({
+        ...prev,
+        langSetting,
+        currency,
+        customCurrencyEdited
+      }));
+    }
+
+    function setTaxBasis(basis) {
+      currentTaxBasis = basis === 'incl' ? 'incl' : 'excl';
+      document.getElementById('btnTaxExcl').classList.toggle('active', currentTaxBasis === 'excl');
+      document.getElementById('btnTaxIncl').classList.toggle('active', currentTaxBasis === 'incl');
+      calculateAndRender();
+    }
+
+    // ==========================================
+    // 3. UI制御（アコーディオン・プレゼン・印刷）
+    // ==========================================
+    function toggleAccordion() {
+      const panel = document.getElementById('accordionPanel');
+      const arrow = document.getElementById('accordionArrow');
+      const accSpan = document.querySelector('#accordionBtn span[data-i18n]');
+      const isOpen = panel.classList.toggle('open');
+      const dict = translations[currentLang];
+      accSpan.textContent = isOpen ? dict.accordionClose : dict.accordionOpen;
+      arrow.textContent = isOpen ? '－' : '＋';
+    }
+
+    function togglePrintPanel() {
+      const panel = document.getElementById('printMetaPanel');
+      const arrow = document.getElementById('printPanelArrow');
+      const span = document.querySelector('#printMetaToggleBtn span[data-i18n]');
+      const isOpen = panel.classList.toggle('open');
+      const dict = translations[currentLang];
+      span.textContent = isOpen ? dict.printPanelClose : dict.printPanelOpen;
+      arrow.textContent = isOpen ? '－' : '＋';
+    }
+
+    function togglePresentationMode(enable) {
+      const mainEl = document.getElementById('mainContainer');
+      if (enable) {
+        document.body.classList.add('presentation-mode');
+        mainEl.classList.add('present-active');
+      } else {
+        document.body.classList.remove('presentation-mode');
+        mainEl.classList.remove('present-active');
+      }
+      calculateAndRender();
+    }
+
+    function toggleRecommendPlan(key) {
+      if (!document.body.classList.contains('presentation-mode')) return;
+      recommendedPlanKey = recommendedPlanKey === key ? null : key;
+      calculateAndRender();
+    }
+
+    function printProposalReport() {
+      const dict = translations[currentLang];
+      const toVal = document.getElementById('printTo').value.trim();
+      const fromVal = document.getElementById('printFrom').value.trim();
+      const noteVal = document.getElementById('printNote').value.trim();
+      const today = new Date().toISOString().slice(0, 10);
+
+      document.getElementById('printTitleText').textContent = dict.printTitleText;
+      document.getElementById('printToText').textContent = toVal;
+      document.getElementById('printFromText').textContent = fromVal;
+      document.getElementById('printDateText').textContent = today;
+      document.getElementById('printNoteText').textContent = noteVal;
+      window.print();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    // ==========================================
+    // 4. 計算エンジン＆線形補間損益分岐SVGグラフ
+    // ==========================================
+    function getInputs() {
+      const num = (id) => Math.max(0, parseFloat(document.getElementById(id).value) || 0);
+      return {
+        projectName: document.getElementById('projectName').value.trim(),
+        quantity: Math.max(1, Math.round(num('quantity') || 1)),
+        taxBasis: currentTaxBasis,
+        assetPrice: num('assetPrice'),
+        usageYears: Math.max(1, Math.min(30, Math.round(num('usageYears') || 5))),
+        leaseMonthly: num('leaseMonthly'),
+        resaleValue: num('resaleValue'),
+        disposalCost: num('disposalCost'),
+        taxRate: Math.min(80, num('taxRate')),
+        loanRate: num('loanRate'),
+        targetDate: document.getElementById('targetDate').value || '',
+        downPayment: num('downPayment'),
+        annualMaint: num('annualMaint'),
+        leaseResidualRisk: num('leaseResidualRisk'),
+        leaseEarlyPenalty: num('leaseEarlyPenalty'),
+        reLeaseMonthly: num('reLeaseMonthly'),
+        reLeaseYears: Math.max(0, Math.min(15, Math.round(num('reLeaseYears')))),
+        leaseBuyout: num('leaseBuyout'),
+        loanBalloon: num('loanBalloon'),
+        internalMemo: document.getElementById('internalMemo').value
+      };
+    }
+
+    function formatMoney(val) {
+      const cur = document.getElementById('currencySymbol').value || '';
+      const rounded = Math.round(val);
+      return `${cur}${rounded.toLocaleString()}`;
+    }
+
+    function computeSimulation(inp) {
+      const Y = inp.usageYears;
+      const Q = inp.quantity;
+      const months = Y * 12;
+
+      // 1台あたり実質回収額（想定売却額 - 売却時諸経費・原状回復費）
+      const netResalePerUnit = Math.max(0, inp.resaleValue - inp.disposalCost);
+
+      // ① リース（台数倍一括計算）
+      const baseLeaseOutflow = inp.leaseMonthly * 12 * Y * Q;
+      const reLeaseOutflow = inp.reLeaseMonthly * 12 * inp.reLeaseYears * Q;
+      const leaseTotalPay = baseLeaseOutflow + reLeaseOutflow;
+      const leaseAdjust = (inp.leaseBuyout > 0
+        ? (inp.leaseBuyout - netResalePerUnit)
+        : inp.leaseResidualRisk) * Q;
+      const leaseNet = leaseTotalPay + leaseAdjust;
+
+      // ② 現金一括購入（台数倍一括計算）
+      const cashTotalPay = (inp.assetPrice + inp.downPayment + (inp.annualMaint * Y)) * Q;
+      const cashAdjust = -netResalePerUnit * Q;
+      const cashNet = cashTotalPay + cashAdjust;
+
+      // ③ ローン購入（通常均等払い＆残クレ両対応・台数倍一括計算）
+      const principal = Math.max(0, inp.assetPrice - inp.downPayment);
+      const balloon = Math.min(principal, inp.loanBalloon);
+      const amortPrincipal = Math.max(0, principal - balloon);
+      const r = (inp.loanRate / 100) / 12;
+
+      let monthlyLoan = 0;
+      if (months > 0) {
+        if (r === 0) {
+          monthlyLoan = amortPrincipal / months;
+        } else {
+          const factor = Math.pow(1 + r, months);
+          monthlyLoan = amortPrincipal * (r * factor) / (factor - 1);
+        }
+      }
+      const balloonInterest = balloon * (inp.loanRate / 100) * Y;
+      const loanPaymentsTotal = (monthlyLoan * months) + balloon + balloonInterest;
+      const loanTotalPay = (inp.downPayment + loanPaymentsTotal + (inp.annualMaint * Y)) * Q;
+      const loanAdjust = -netResalePerUnit * Q;
+      const loanNet = loanTotalPay + loanAdjust;
+
+      // 税引後実質コスト目安（3方式統一：実質総負担額 × (1 - 実効税率/100)）
+      const taxFactor = inp.taxRate > 0 ? (1 - inp.taxRate / 100) : null;
+
+      // 年次推移データ（線形補間・台数倍）
+      const series = [];
+      for (let t = 0; t <= Y; t++) {
+        const interpResale = (t === 0
+          ? inp.assetPrice
+          : inp.assetPrice - ((inp.assetPrice - netResalePerUnit) * (t / Y))) * Q;
+
+        const lCum = t === 0
+          ? 0
+          : (inp.leaseMonthly * 12 * t * Q) + (t === Y ? (reLeaseOutflow + leaseAdjust) : 0);
+
+        const cCum = t === 0
+          ? (inp.downPayment * Q)
+          : ((inp.assetPrice + inp.downPayment + inp.annualMaint * t) * Q - interpResale);
+
+        const paidMonths = t * 12;
+        const paidBalloon = t === Y ? balloon : 0;
+        const paidBalloonInt = balloon * (inp.loanRate / 100) * t;
+        const lnCum = t === 0
+          ? (inp.downPayment * Q)
+          : ((inp.downPayment + (monthlyLoan * paidMonths) + paidBalloon + paidBalloonInt + (inp.annualMaint * t)) * Q - interpResale);
+
+        series.push({ year: t, lease: lCum, cash: cCum, loan: lnCum });
+      }
+
+      return {
+        lease: {
+          total: leaseTotalPay, adjust: leaseAdjust, net: leaseNet,
+          monthlyEq: leaseNet / months, dailyEq: (leaseNet / months) / 30,
+          afterTax: taxFactor !== null ? leaseNet * taxFactor : null
+        },
+        cash: {
+          total: cashTotalPay, adjust: cashAdjust, net: cashNet,
+          monthlyEq: cashNet / months, dailyEq: (cashNet / months) / 30,
+          afterTax: taxFactor !== null ? cashNet * taxFactor : null
+        },
+        loan: {
+          total: loanTotalPay, adjust: loanAdjust, net: loanNet,
+          monthlyEq: loanNet / months, dailyEq: (loanNet / months) / 30,
+          afterTax: taxFactor !== null ? loanNet * taxFactor : null
+        },
+        series,
+        earlyPenalty: inp.leaseEarlyPenalty * Q,
+        years: Y,
+        quantity: Q,
+        taxRate: inp.taxRate
+      };
+    }
+
+    function calculateAndRender() {
+      const inp = getInputs();
+      const res = computeSimulation(inp);
+      const dict = translations[currentLang];
+      const taxLabel = inp.taxBasis === 'incl' ? dict.taxIncl : dict.taxExcl;
+
+      const metaLabel = `${inp.projectName ? `【${inp.projectName}】 ` : ''}${inp.quantity} ${dict.unitCount} / ${taxLabel}`;
+      document.getElementById('resultSummaryMeta').textContent = metaLabel;
+
+      const minNet = Math.min(res.lease.net, res.cash.net, res.loan.net);
+      const plans = [
+        { key: 'lease', cls: 'plan-lease', title: dict.planLeaseTitle, data: res.lease, extra: res.earlyPenalty > 0 ? `${dict.rowEarlyRef}: ${formatMoney(res.earlyPenalty)}` : '' },
+        { key: 'cash', cls: 'plan-cash', title: dict.planCashTitle, data: res.cash, extra: '' },
+        { key: 'loan', cls: 'plan-loan', title: dict.planLoanTitle, data: res.loan, extra: '' }
+      ];
+
+      const container = document.getElementById('compareCardsContainer');
+      container.innerHTML = plans.map(p => {
+        const isBest = Math.abs(p.data.net - minNet) < 1;
+        const isRec = recommendedPlanKey === p.key;
+        return `
+          <div class="plan-box ${p.cls} ${isBest ? 'best-choice' : ''} ${isRec ? 'recommended-choice' : ''}" onclick="toggleRecommendPlan('${p.key}')">
+            <div class="badge-wrap">
+              ${isBest ? `<span class="best-badge">★ ${dict.bestBadge}</span>` : ''}
+              ${isRec ? `<span class="recommend-badge">★ ${dict.recommendBadge}</span>` : ''}
+            </div>
+            <div class="plan-name">${p.title}</div>
+            <div class="metric-row">
+              <span>${dict.rowTotalPay}</span>
+              <span>${formatMoney(p.data.total)}</span>
+            </div>
+            <div class="metric-row">
+              <span>${dict.rowResaleBack}</span>
+              <span>${p.data.adjust >= 0 ? '+' : ''}${formatMoney(p.data.adjust)}</span>
+            </div>
+            <div class="metric-row">
+              <span>${dict.rowMonthlyEq}</span>
+              <span>${formatMoney(p.data.monthlyEq)}</span>
+            </div>
+            <div class="metric-daily">${dict.rowDailyEq}: ${formatMoney(p.data.dailyEq)}</div>
+            <div class="metric-row metric-net">
+              <span>${dict.rowNetCost} (${taxLabel})</span>
+              <span>${formatMoney(p.data.net)}</span>
+            </div>
+            ${p.data.afterTax !== null ? `
+              <div class="metric-tax-net">
+                <span>${dict.rowAfterTax}</span>
+                <span>${formatMoney(p.data.afterTax)}</span>
+              </div>
+            ` : ''}
+            ${p.extra ? `<div style="font-size:0.74rem;color:#b45309;margin-top:5px;">${p.extra}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('taxNoteBanner').style.display = inp.taxRate > 0 ? 'block' : 'none';
+      renderSvgChart(res.series, dict);
+    }
+
+    function renderSvgChart(series, dict) {
+      const container = document.getElementById('svgChartContainer');
+      const W = 560, H = 220, padL = 68, padR = 18, padT = 16, padB = 30;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const allVals = series.flatMap(s => [s.lease, s.cash, s.loan]);
+      const minV = Math.min(0, ...allVals);
+      const maxV = Math.max(100, ...allVals);
+      const spanV = Math.max(1, maxV - minV);
+      const maxY = Math.max(1, series.length - 1);
+
+      const xPos = (yr) => padL + (yr / maxY) * plotW;
+      const yPos = (val) => padT + plotH - ((val - minV) / spanV) * plotH;
+      const buildLine = (key) => series.map((pt, idx) => `${idx === 0 ? 'M' : 'L'}${xPos(pt.year).toFixed(1)},${yPos(pt[key]).toFixed(1)}`).join(' ');
+
+      const ticks = [minV, minV + spanV * 0.5, maxV];
+      const gridSvg = ticks.map(v => {
+        const y = yPos(v).toFixed(1);
+        return `
+          <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3,3" />
+          <text x="${padL - 6}" y="${Number(y) + 4}" text-anchor="end" font-size="10" fill="#64748b">${formatMoney(v)}</text>
+        `;
+      }).join('');
+
+      const step = Math.max(1, Math.ceil(maxY / 6));
+      const xLabels = series.filter(s => s.year % step === 0 || s.year === maxY).map(s => `
+        <text x="${xPos(s.year).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#64748b">${s.year}${dict.axisYear}</text>
+      `).join('');
+
+      let cashCross = null, loanCross = null;
+      for (let i = 1; i < series.length; i++) {
+        if (cashCross === null && series[i].cash < series[i].lease) cashCross = series[i].year;
+        if (loanCross === null && series[i].loan < series[i].lease) loanCross = series[i].year;
+      }
+
+      const beEl = document.getElementById('breakevenText');
+      if (cashCross !== null) beEl.textContent = dict.beCashBetter.replace('{y}', cashCross);
+      else if (loanCross !== null) beEl.textContent = dict.beLoanBetter.replace('{y}', loanCross);
+      else beEl.textContent = dict.beLeaseBetter;
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" width="100%" height="auto" style="display:block;max-height:240px;">
+          ${gridSvg}
+          ${xLabels}
+          <path d="${buildLine('lease')}" fill="none" stroke="#0284c7" stroke-width="3" />
+          <path d="${buildLine('cash')}" fill="none" stroke="#059669" stroke-width="3" />
+          <path d="${buildLine('loan')}" fill="none" stroke="#7c3aed" stroke-width="3" />
+        </svg>
+      `;
+    }
+
+    // ==========================================
+    // 5. 案件保存・複製・CSV出力・サマリー・共有
+    // ==========================================
+    function getSavedCases() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY_CASES) || '[]'); }
+      catch (e) { return []; }
+    }
+
+    function saveCurrentCase() {
+      const inp = getInputs();
+      const dict = translations[currentLang];
+      const title = inp.projectName || `${dict.defaultCaseName} (${inp.usageYears}${dict.axisYear})`;
+      const cases = getSavedCases();
+      cases.unshift({
+        id: 'case_' + Date.now(),
+        title,
+        currency: document.getElementById('currencySymbol').value || '$',
+        savedAt: new Date().toISOString().slice(0, 10),
+        data: inp
+      });
+      localStorage.setItem(STORAGE_KEY_CASES, JSON.stringify(cases.slice(0, 50)));
+      renderSavedCases();
+      showToast(dict.toastSaved);
+    }
+
+    function loadCaseById(id, asDuplicate = false) {
+      const target = getSavedCases().find(c => c.id === id);
+      if (!target) return;
+      const d = target.data;
+      document.getElementById('projectName').value = asDuplicate ? `${d.projectName || target.title} (Copy)` : (d.projectName || target.title);
+      document.getElementById('quantity').value = d.quantity || 1;
+      setTaxBasis(d.taxBasis || 'excl');
+      document.getElementById('assetPrice').value = d.assetPrice;
+      document.getElementById('usageYears').value = d.usageYears;
+      document.getElementById('leaseMonthly').value = d.leaseMonthly;
+      document.getElementById('resaleValue').value = d.resaleValue;
+      document.getElementById('disposalCost').value = d.disposalCost || 0;
+      document.getElementById('taxRate').value = d.taxRate || 0;
+      document.getElementById('loanRate').value = d.loanRate;
+      document.getElementById('targetDate').value = d.targetDate || '';
+      document.getElementById('downPayment').value = d.downPayment || 0;
+      document.getElementById('annualMaint').value = d.annualMaint || 0;
+      document.getElementById('leaseResidualRisk').value = d.leaseResidualRisk || 0;
+      document.getElementById('leaseEarlyPenalty').value = d.leaseEarlyPenalty || 0;
+      document.getElementById('reLeaseMonthly').value = d.reLeaseMonthly || 0;
+      document.getElementById('reLeaseYears').value = d.reLeaseYears || 0;
+      document.getElementById('leaseBuyout').value = d.leaseBuyout || 0;
+      document.getElementById('loanBalloon').value = d.loanBalloon || 0;
+      document.getElementById('internalMemo').value = d.internalMemo || '';
+      if (target.currency) document.getElementById('currencySymbol').value = target.currency;
+      calculateAndRender();
+      if (asDuplicate) showToast(translations[currentLang].toastDuplicated);
+    }
+
+    function deleteCaseById(id) {
+      localStorage.setItem(STORAGE_KEY_CASES, JSON.stringify(getSavedCases().filter(c => c.id !== id)));
+      renderSavedCases();
+    }
+
+    function renderSavedCases() {
+      const cases = getSavedCases();
+      const dict = translations[currentLang];
+      document.getElementById('savedCountBadge').textContent = cases.length;
+      const list = document.getElementById('savedCasesList');
+      if (cases.length === 0) {
+        list.innerHTML = `<div style="font-size:0.82rem;color:var(--text-muted);padding:6px;">${dict.noSavedMsg}</div>`;
+        return;
+      }
+      list.innerHTML = cases.map(c => `
+        <div class="saved-item">
+          <div class="saved-info">
+            <div class="saved-title">${escapeHtml(c.title)}</div>
+            <div class="saved-sub">${c.savedAt} | ${c.data.quantity || 1}${dict.unitCount} | ${c.data.usageYears}${dict.axisYear} | ${c.currency || ''}${Number(c.data.assetPrice).toLocaleString()}</div>
+          </div>
+          <div class="saved-actions">
+            <button type="button" class="btn-small" onclick="loadCaseById('${c.id}', false)">${dict.loadBtn}</button>
+            <button type="button" class="btn-small" onclick="loadCaseById('${c.id}', true)">${dict.dupBtn}</button>
+            <button type="button" class="btn-danger-outline" onclick="deleteCaseById('${c.id}')">${dict.delBtn}</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function resetForm() {
+      document.getElementById('projectName').value = '';
+      document.getElementById('quantity').value = 1;
+      setTaxBasis('excl');
+      document.getElementById('assetPrice').value = 3500000;
+      document.getElementById('usageYears').value = 5;
+      document.getElementById('leaseMonthly').value = 64000;
+      document.getElementById('resaleValue').value = 900000;
+      document.getElementById('disposalCost').value = 0;
+      document.getElementById('taxRate').value = 0;
+      document.getElementById('loanRate').value = 2.8;
+      document.getElementById('downPayment').value = 300000;
+      document.getElementById('annualMaint').value = 140000;
+      document.getElementById('leaseResidualRisk').value = 0;
+      document.getElementById('leaseEarlyPenalty').value = 0;
+      document.getElementById('reLeaseMonthly').value = 0;
+      document.getElementById('reLeaseYears').value = 0;
+      document.getElementById('leaseBuyout').value = 0;
+      document.getElementById('loanBalloon').value = 0;
+      document.getElementById('internalMemo').value = '';
+      recommendedPlanKey = null;
+      calculateAndRender();
+    }
+
+    function copyProposalSummary() {
+      const inp = getInputs();
+      const res = computeSimulation(inp);
+      const dict = translations[currentLang];
+      const title = inp.projectName || dict.defaultCaseName;
+      const taxLabel = inp.taxBasis === 'incl' ? dict.taxIncl : dict.taxExcl;
+      const beMsg = document.getElementById('breakevenText').textContent;
+
+      const text = [
+        `【${dict.appTitle}】`,
+        `■ ${dict.lblProjectName}: ${title} (${inp.quantity} ${dict.unitCount} / ${inp.usageYears}${dict.axisYear} / ${taxLabel})`,
+        `■ ${dict.lblAssetPrice}: ${formatMoney(inp.assetPrice)} / ${dict.lblResaleValue}: ${formatMoney(inp.resaleValue)} / ${dict.lblDisposalCost}: ${formatMoney(inp.disposalCost)}`,
+        `--------------------------------`,
+        `${dict.planLeaseTitle}: ${formatMoney(res.lease.net)} (${dict.rowMonthlyEq}: ${formatMoney(res.lease.monthlyEq)} / ${dict.rowDailyEq}: ${formatMoney(res.lease.dailyEq)})`,
+        `${dict.planCashTitle}: ${formatMoney(res.cash.net)} (${dict.rowMonthlyEq}: ${formatMoney(res.cash.monthlyEq)} / ${dict.rowDailyEq}: ${formatMoney(res.cash.dailyEq)})`,
+        `${dict.planLoanTitle}: ${formatMoney(res.loan.net)} (${dict.rowMonthlyEq}: ${formatMoney(res.loan.monthlyEq)} / ${dict.rowDailyEq}: ${formatMoney(res.loan.dailyEq)})`,
+        inp.taxRate > 0 ? `※${dict.lblTaxRate}: ${inp.taxRate}% (${dict.taxNoteText})` : '',
+        `--------------------------------`,
+        `▶ ${beMsg}`,
+        inp.targetDate ? `▶ ${dict.lblTargetDate}: ${inp.targetDate}` : '',
+        ``,
+        dict.disclaimerResult
+      ].filter(Boolean).join('\n');
+
+      copyToClipboard(text, dict.toastCopied);
+    }
+
+    function exportCSV() {
+      const inp = getInputs();
+      const res = computeSimulation(inp);
+      const dict = translations[currentLang];
+      const rows = [
+        ['Plan', 'Quantity', 'TaxBasis', 'DisposalCostPerUnit', 'EffectiveTaxRatePct', 'TotalOutflow', 'ResaleBuyoutAdj', 'NetEffectiveCost', 'AfterTaxNetCost', 'EffectiveMonthly', 'EffectiveDaily'],
+        ['Lease', inp.quantity, inp.taxBasis, inp.disposalCost, inp.taxRate, Math.round(res.lease.total), Math.round(res.lease.adjust), Math.round(res.lease.net), res.lease.afterTax !== null ? Math.round(res.lease.afterTax) : '', Math.round(res.lease.monthlyEq), Math.round(res.lease.dailyEq)],
+        ['Cash Purchase', inp.quantity, inp.taxBasis, inp.disposalCost, inp.taxRate, Math.round(res.cash.total), Math.round(res.cash.adjust), Math.round(res.cash.net), res.cash.afterTax !== null ? Math.round(res.cash.afterTax) : '', Math.round(res.cash.monthlyEq), Math.round(res.cash.dailyEq)],
+        ['Loan Purchase', inp.quantity, inp.taxBasis, inp.disposalCost, inp.taxRate, Math.round(res.loan.total), Math.round(res.loan.adjust), Math.round(res.loan.net), res.loan.afterTax !== null ? Math.round(res.loan.afterTax) : '', Math.round(res.loan.monthlyEq), Math.round(res.loan.dailyEq)]
+      ];
+      const blob = new Blob(['\uFEFF' + rows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `lease_vs_buy_v2_${Date.now()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(dict.toastCsv);
+    }
+
+    function shareApp() {
+      const dict = translations[currentLang];
+      const shareData = { title: dict.appTitle, text: dict.shareText, url: window.location.href };
+      if (navigator.share) navigator.share(shareData).catch(() => {});
+      else copyToClipboard(`${dict.shareText}\n${window.location.href}`, dict.toastShared);
+    }
+
+    function copyToClipboard(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+      } else fallbackCopy(text, successMsg);
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(successMsg); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    // ==========================================
+    // 6. 初期化＆イベント配線（URLパラメータ最優先）
+    // ==========================================
+    document.addEventListener('DOMContentLoaded', () => {
+      const prefs = JSON.parse(localStorage.getItem(STORAGE_KEY_PREFS) || '{}');
+      const urlLang = getUrlLangParam();
+      const initLangSetting = urlLang || prefs.langSetting || 'AUTO';
+
+      if (prefs.currency) {
+        document.getElementById('currencySymbol').value = prefs.currency;
+      }
+
+      document.getElementById('langSelect').addEventListener('change', (e) => {
+        updateLanguage(e.target.value, false);
+      });
+
+      document.getElementById('currencySymbol').addEventListener('input', (e) => {
+        const curPrefs = JSON.parse(localStorage.getItem(STORAGE_KEY_PREFS) || '{}');
+        savePrefs(curPrefs.langSetting || 'AUTO', e.target.value, true);
+        calculateAndRender();
+      });
+
+      const inputIds = [
+        'projectName', 'quantity', 'assetPrice', 'usageYears', 'leaseMonthly', 'resaleValue',
+        'disposalCost', 'taxRate', 'loanRate', 'targetDate', 'downPayment', 'annualMaint',
+        'leaseResidualRisk', 'leaseEarlyPenalty', 'reLeaseMonthly',
+        'reLeaseYears', 'leaseBuyout', 'loanBalloon', 'internalMemo'
+      ];
+      inputIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', calculateAndRender);
+      });
+
+      updateLanguage(initLangSetting, !urlLang);
+    });
+  </script>
+</body>
+</html>
